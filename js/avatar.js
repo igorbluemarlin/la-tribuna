@@ -2,9 +2,11 @@
 // Todo es SVG en línea con colores literales (la tarjeta para compartir lo rasteriza) y se guarda en este navegador.
 // Los símbolos de partido son genéricos e inventados: ninguno imita a un partido real (neutralidad).
 
-export const LOOK0 = { skin: 's2', eyes: 'marron', face: 'sonrisa', hair: 'corto', hairC: 'castano', outfit: 'camisa', outfitC: 'granate', acc: 'nada', party: 'turquesa', logo: 'nada', pet: 'nada', siglas: '' };
+export const LOOK0 = { skin: 's2', eyes: 'marron', face: 'sonrisa', hair: 'corto', hairC: 'castano', outfit: 'camisa', outfitC: 'granate', acc: 'nada', party: 'turquesa', logo: 'nada', pet: 'nada', siglas: '', atril: 'clasico', fondo: 'granate', focos: 'blanco', pancarta: 'nada' };
 
-// [id, nombre, precio, color]. Precio 0 = gratis desde el principio. Los id no se renombran nunca: las compras se guardan por id.
+// [id, nombre, precio, color]. Precio 0 = gratis desde el principio; EXCL = exclusivo del pase de temporada (no se vende).
+// Los id no se renombran nunca: las compras se guardan por id.
+export const EXCL = -1;
 export const CATALOG = [
   { k: 'skin', nm: 'Tono de piel', g: 'body', items: [['s1', 'Muy claro', 0, '#fbe0cb'], ['s2', 'Claro', 0, '#f2c39c'], ['s3', 'Medio', 0, '#dca47a'], ['s4', 'Moreno', 0, '#b37a52'], ['s5', 'Oscuro', 0, '#7a4a2e']] },
   { k: 'eyes', nm: 'Ojos', g: 'body', items: [['marron', 'Marrones', 0, '#6b3d22'], ['verde', 'Verdes', 0, '#3f8a4f'], ['azul', 'Azules', 0, '#3a78c9'], ['gris', 'Grises', 0, '#7c8794'], ['ambar', 'Ámbar', 60, '#d99a1e'], ['violeta', 'Violeta', 120, '#8a4fd6']] },
@@ -13,15 +15,25 @@ export const CATALOG = [
   { k: 'hairC', nm: 'Color de pelo', g: 'body', items: [['castano', 'Castaño', 0, '#5a3522'], ['negro', 'Negro', 0, '#231a1f'], ['canas', 'Canas', 0, '#dcd6ce'], ['rubio', 'Rubio', 40, '#e6c068'], ['pelirrojo', 'Pelirrojo', 40, '#c85a2c'], ['azul', 'Azul eléctrico', 150, '#3f7bf0'], ['rosa', 'Rosa chicle', 150, '#ef6fae']] },
   { k: 'outfit', nm: 'Atuendo', g: 'wear', items: [['camisa', 'Camisa', 0], ['jersey', 'Jersey', 60], ['sudadera', 'Sudadera', 90], ['traje', 'Traje', 100], ['chaleco', 'Chaleco', 120], ['cuero', 'Cazadora', 150], ['toga', 'Toga de gala', 300], ['capa', 'Capa de héroe', 400]] },
   { k: 'outfitC', nm: 'Color del atuendo', g: 'wear', items: [['granate', 'Granate', 0, '#8a2238'], ['marino', 'Marino', 0, '#24366a'], ['gris', 'Gris', 0, '#5d636d'], ['beige', 'Beige', 40, '#cdb48c'], ['verde', 'Verde botella', 40, '#22664a'], ['mostaza', 'Mostaza', 60, '#d39e2e'], ['blanco', 'Blanco roto', 60, '#eee6d8'], ['negro', 'Negro', 80, '#221c24']] },
-  { k: 'acc', nm: 'Complemento', g: 'wear', items: [['nada', 'Ninguno', 0], ['chapa', 'Chapa', 40], ['corbata', 'Corbata', 50], ['gafas', 'Gafas', 60], ['panuelo', 'Pañuelo', 70], ['pajarita', 'Pajarita', 80], ['gorra', 'Gorra', 90], ['gafassol', 'Gafas de sol', 100], ['auris', 'Auriculares', 120], ['corona', 'Corona', 500]] },
+  { k: 'acc', nm: 'Complemento', g: 'wear', items: [['nada', 'Ninguno', 0], ['chapa', 'Chapa', 40], ['corbata', 'Corbata', 50], ['gafas', 'Gafas', 60], ['panuelo', 'Pañuelo', 70], ['pajarita', 'Pajarita', 80], ['gorra', 'Gorra', 90], ['gafassol', 'Gafas de sol', 100], ['auris', 'Auriculares', 120], ['corona', 'Corona', 500], ['medalla', 'Medalla de temporada', EXCL]] },
   { k: 'party', nm: 'Color de partido', g: 'wear', items: [['turquesa', 'Turquesa', 0, '#2fd3c4'], ['morado', 'Morado', 80, '#8a4fd6'], ['naranja', 'Naranja', 80, '#f08a24'], ['verde', 'Verde', 80, '#3fae5a'], ['azul', 'Azul', 80, '#3f7bf0'], ['rojo', 'Rojo', 80, '#d8343a'], ['amarillo', 'Amarillo', 80, '#f2c633'], ['oro', 'Oro', 250, '#e8c25a']] },
   { k: 'logo', nm: 'Logo de partido', g: 'wear', items: [['nada', 'Sin logo', 0], ['estrella', 'Estrella', 100], ['sol', 'Sol', 100], ['hoja', 'Hoja', 100], ['rayo', 'Rayo', 120], ['ancla', 'Ancla', 120], ['llama', 'Llama', 150], ['buho', 'Búho', 200], ['columna', 'Columna', 200]] },
-  { k: 'pet', nm: 'Mascota', g: 'pet', items: [['nada', 'Sin mascota', 0], ['gato', 'Gato', 150], ['perro', 'Perro', 150], ['conejo', 'Conejo', 180], ['pinguino', 'Pingüino', 220], ['zorro', 'Zorro', 260], ['dragon', 'Dragoncito', 450]] }
+  { k: 'pet', nm: 'Mascota', g: 'pet', items: [['nada', 'Sin mascota', 0], ['gato', 'Gato', 150], ['perro', 'Perro', 150], ['conejo', 'Conejo', 180], ['pinguino', 'Pingüino', 220], ['zorro', 'Zorro', 260], ['dragon', 'Dragoncito', 450], ['buho', 'Búho sabio', EXCL]] },
+  // Decorado del plató: se ve en el escenario de arriba, en todas las partidas.
+  { k: 'atril', nm: 'Atril', g: 'stage', items: [['clasico', 'Clásico', 0, '#4a1220'], ['madera', 'Madera', 120, '#7a4a26'], ['marmol', 'Mármol', 200, '#d9d2c8'], ['oro', 'Oro', 350, '#c9a227'], ['neon', 'Neón', EXCL, '#1a1030']] },
+  { k: 'fondo', nm: 'Fondo del plató', g: 'stage', items: [['granate', 'Granate', 0, '#3a0f1c'], ['noche', 'Noche', 100, '#0f1838'], ['bosque', 'Bosque', 100, '#0c2a1e'], ['atardecer', 'Atardecer', 150, '#3a1810'], ['violeta', 'Violeta', 150, '#1e0c36'], ['confeti', 'Fiesta de temporada', EXCL, '#300c2a']] },
+  { k: 'focos', nm: 'Focos', g: 'stage', items: [['blanco', 'Blancos', 0, '#fff3d6'], ['dorado', 'Dorados', 80, '#ffd36a'], ['azul', 'Azules', 80, '#8fc3ff'], ['rosa', 'Rosas', 80, '#ff9ccf'], ['verde', 'Verdes', 80, '#9cffc8'], ['arcoiris', 'Arcoíris', EXCL, '#c89cff']] },
+  { k: 'pancarta', nm: 'Pancarta del público', g: 'stage', items: [['nada', 'Ninguna', 0], ['siglas', 'Con tus siglas', 60], ['vamos', '¡Vamos!', 60], ['corazon', 'Corazón', 80], ['estrella', 'Estrella', 100]] }
 ];
+// Fondo del plató: color de arriba y del centro del degradado.
+export const FONDOS = { granate: ['#7a1a2e', '#3a0f1c'], noche: ['#26407a', '#0f1838'], bosque: ['#1d5a3e', '#0c2a1e'], atardecer: ['#b0521e', '#3a1810'], violeta: ['#5a2a8a', '#1e0c36'], confeti: ['#8a1a6a', '#300c2a'] };
+// Colores de los tres focos.
+export const focosColors = (id) => id === 'arcoiris' ? ['#ff9ccf', '#9cffc8', '#8fc3ff'] : [0, 1, 2].map(() => (item('focos', id) || [])[3] || '#fff3d6');
 
 const item = (k, id) => { const c = CATALOG.find((x) => x.k === k); return c && (c.items.find((i) => i[0] === id) || c.items[0]); };
 export const price = (k, id) => item(k, id)[2];
 export const owns = (prof, k, id) => price(k, id) === 0 || (prof.owned || []).includes(k + ':' + id);
+export const isExcl = (k, id) => price(k, id) < 0;
 export const itemName = (k, id) => item(k, id)[1];
 // Un color también puede venir ya en hexadecimal (los jueces usan colores propios, fuera del catálogo).
 const col = (k, id) => typeof id === 'string' && id[0] === '#' ? id : item(k, id)[3];
@@ -127,6 +139,7 @@ function accParts(id, party) {
     gafassol: { face: `<path d="M64 86H96Q96 106 82 106Q66 106 64 86ZM104 86H136Q134 106 118 106Q104 106 104 86Z" fill="#17131c" ${ST}/><path d="M96 88H104M64 88L54 84M136 88L146 84" stroke="${O}" stroke-width="3" stroke-linecap="round"/><path d="M70 90L78 90M110 90L118 90" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" opacity=".55"/>` },
     auris: { top: `<path d="M48 90C42 28 158 28 152 90" stroke="#2a2a33" stroke-width="8" fill="none" stroke-linecap="round"/><rect x="38" y="76" width="18" height="30" rx="9" fill="#2a2a33" ${ST}/><rect x="144" y="76" width="18" height="30" rx="9" fill="#2a2a33" ${ST}/><circle cx="47" cy="91" r="4" fill="${party}"/><circle cx="153" cy="91" r="4" fill="${party}"/>` },
     gorra: { top: `<path d="M50 74C50 26 150 26 150 74Z" fill="${party}" ${ST}/><path d="M98 66C128 60 162 64 172 74C150 80 120 78 98 74Z" fill="${dark(party, 0.25)}" ${ST}/><circle cx="100" cy="34" r="4" fill="${dark(party, 0.25)}"/><path d="M70 50Q84 38 100 38" stroke="#ffffff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".35"/>` },
+    medalla: { body: `<path d="M110 148L116 166L122 148" fill="#2f5fb3" ${ST}/><circle cx="116" cy="172" r="8" fill="#f2c233" ${ST}/><path d="M116 167l1.6 3.3 3.6.5-2.6 2.5.6 3.6-3.2-1.7-3.2 1.7.6-3.6-2.6-2.5 3.6-.5z" fill="#9a620c"/>` },
     corona: { top: `<path d="M68 46L72 16L86 32L100 8L114 32L128 16L132 46Z" fill="#f2c233" ${ST}/><rect x="66" y="42" width="68" height="10" rx="3" fill="#e0a91e" ${ST}/><circle cx="100" cy="47" r="3.4" fill="#d8343a"/><circle cx="82" cy="47" r="2.6" fill="#3f7bf0"/><circle cx="118" cy="47" r="2.6" fill="#3fae5a"/><path d="M78 26L80 38" stroke="#fff6c8" stroke-width="2.6" stroke-linecap="round"/>` }
   }[id] || {};
 }
@@ -165,7 +178,19 @@ export function figure(L) {
 /* ---------- mascotas (espacio 100×100, apoyadas en y≈92) ---------- */
 const peye = (x, y, r = 5) => `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r * 1.2}" fill="#1a0d14"/><circle cx="${x - r * 0.35}" cy="${y - r * 0.45}" r="${r * 0.42}" fill="#ffffff"/>`;
 const PST = `stroke="${O}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"`;
-export function petSvg(id) {
+// Etapas: 0 cría (más pequeña), 1 joven (pañuelo), 2 adulta (pañuelo y medalla), 3 legendaria (aura dorada, chispas y corona).
+export function petSvg(id, st = 0) {
+  const base = petBase(id); if (!base) return '';
+  const s = st === 0 ? .82 : 1;
+  const aura = st >= 3 ? '<ellipse cx="50" cy="56" rx="44" ry="40" fill="#ffd84a" opacity=".22"/><ellipse cx="50" cy="56" rx="34" ry="31" fill="#ffd84a" opacity=".2"/>' : '';
+  const scarf = st >= 1 ? `<path d="M32 62Q50 72 68 62L64 70Q50 76 36 70Z" fill="#d8343a" ${PST}/><path d="M58 68L66 80L56 76Z" fill="#d8343a" ${PST}/>` : '';
+  const medal = st >= 2 ? `<circle cx="50" cy="75" r="5.5" fill="#f2c233" ${PST}/><path d="M50 72l1 2.2 2.4.3-1.8 1.7.4 2.4-2-1.1-2 1.1.4-2.4-1.8-1.7 2.4-.3z" fill="#9a620c"/>` : '';
+  const crown = st >= 3 ? `<path d="M38 22L40 8L46 16L50 4L54 16L60 8L62 22Z" fill="#f2c233" ${PST}/>` : '';
+  const spark = (x, y, r) => `<path d="M${x} ${y - r}L${x + r * .3} ${y - r * .3}L${x + r} ${y}L${x + r * .3} ${y + r * .3}L${x} ${y + r}L${x - r * .3} ${y + r * .3}L${x - r} ${y}L${x - r * .3} ${y - r * .3}Z" fill="#fff6c8"/>`;
+  const sparks = st >= 3 ? `<g class="sparks">${spark(10, 30, 6)}${spark(90, 22, 5)}${spark(88, 70, 4)}${spark(14, 72, 4)}</g>` : '';
+  return `${aura}<g transform="translate(50 94) scale(${s}) translate(-50 -94)">${base}${scarf}${medal}${crown}</g>${sparks}`;
+}
+function petBase(id) {
   const sh = '<ellipse cx="50" cy="94" rx="30" ry="4.5" fill="#000000" opacity=".28"/>';
   const blush = '<ellipse cx="34" cy="56" rx="5" ry="3" fill="#ff6f86" opacity=".45"/><ellipse cx="66" cy="56" rx="5" ry="3" fill="#ff6f86" opacity=".45"/>';
   switch (id) {
@@ -207,6 +232,12 @@ export function petSvg(id) {
       <ellipse cx="50" cy="44" rx="24" ry="20" fill="#3fae7a" ${PST}/><path d="M44 26L50 20L56 26" fill="#2c8a5e" ${PST}/>
       ${peye(40, 44, 5.4)}${peye(60, 44, 5.4)}${blush}<path d="M44 57Q50 61 56 57" stroke="${O}" stroke-width="2.2" fill="none" stroke-linecap="round"/><circle cx="46" cy="53" r="1.4" fill="#1a0d14"/><circle cx="54" cy="53" r="1.4" fill="#1a0d14"/>
       <ellipse cx="40" cy="91" rx="7" ry="4.5" fill="#3fae7a" ${PST}/><ellipse cx="60" cy="91" rx="7" ry="4.5" fill="#3fae7a" ${PST}/>`;
+    case 'buho': return sh + `<path d="M28 70C14 64 14 50 22 44L30 60Z" fill="#7a5236" ${PST}/><path d="M72 70C86 64 86 50 78 44L70 60Z" fill="#7a5236" ${PST}/>
+      <path d="M50 18C72 18 80 40 78 62C76 84 66 92 50 92C34 92 24 84 22 62C20 40 28 18 50 18Z" fill="#a8774e" ${PST}/>
+      <path d="M30 22L26 8L40 18ZM70 22L74 8L60 18Z" fill="#a8774e" ${PST}/><ellipse cx="50" cy="72" rx="16" ry="16" fill="#e9d2b0"/><path d="M42 66l3 3 3-3M52 66l3 3 3-3M46 76l3 3 3-3" stroke="#a8774e" stroke-width="1.8" fill="none"/>
+      <circle cx="39" cy="44" r="12" fill="#fff6e4" ${PST}/><circle cx="61" cy="44" r="12" fill="#fff6e4" ${PST}/>${peye(39, 44, 6)}${peye(61, 44, 6)}
+      <path d="M45 54H55L50 62Z" fill="#f59a2c" ${PST}/><ellipse cx="40" cy="92" rx="7" ry="3.6" fill="#f59a2c" ${PST}/><ellipse cx="60" cy="92" rx="7" ry="3.6" fill="#f59a2c" ${PST}/>
+      <path d="M28 32L40 36M72 32L60 36" stroke="${O}" stroke-width="3" stroke-linecap="round"/>`;
     default: return '';
   }
 }
@@ -232,10 +263,15 @@ export function avatarPod(look = {}, opts = {}) {
   const sig = String(L.siglas || '').replace(/[<>&"']/g, '').slice(0, 5).toUpperCase();
   const logo = logoSvg(L.logo, party);
   const halo = opts.halo === false ? '' : '<ellipse class="halo" cx="80" cy="124" rx="76" ry="8" fill="var(--you)"/>';
-  const pet = L.pet && L.pet !== 'nada' ? `<g transform="translate(116 90) scale(.42)"><g class="petbob">${petSvg(L.pet)}</g></g>` : '';
+  const pet = L.pet && L.pet !== 'nada' ? `<g transform="translate(116 90) scale(.42)"><g class="petbob">${petSvg(L.pet, L.petSt || 0)}</g></g>` : '';
+  const wood = col('atril', L.atril || 'clasico');
+  const grain = L.atril === 'madera' ? '<path d="M50 84Q80 80 112 86M52 98Q78 94 110 100M54 112Q80 108 108 114" stroke="#5a3418" stroke-width="1.4" fill="none"/>'
+    : L.atril === 'marmol' ? '<path d="M44 90Q60 84 70 96T102 104M60 118Q76 110 98 122" stroke="#a89f94" stroke-width="1.2" fill="none"/>'
+    : L.atril === 'oro' ? '<path d="M46 80L54 124M106 80L100 124" stroke="#fff3b0" stroke-width="2" opacity=".5"/>'
+    : L.atril === 'neon' ? `<path d="M36 66h88l-9 62H45z" fill="none" stroke="${party}" stroke-width="2.4" opacity=".9"/><path d="M40 72h80" stroke="#ff4fd8" stroke-width="1.6" opacity=".8"/>` : '';
   return `<svg viewBox="0 0 160 132" aria-hidden="true">${halo}
   <g transform="translate(40 -1) scale(.4)">${figure(L)}</g>
-  <path d="M36 66h88l-9 62H45z" fill="#4a1220" stroke="${O}" stroke-width="1.2"/><path d="M36 66h88l-2 9H38z" fill="${party}"/><path d="M114 66l-9 62h10l9-62z" fill="rgba(0,0,0,.3)"/>
+  <path d="M36 66h88l-9 62H45z" fill="${wood}" stroke="${O}" stroke-width="1.2"/>${grain}<path d="M36 66h88l-2 9H38z" fill="${party}"/><path d="M114 66l-9 62h10l9-62z" fill="rgba(0,0,0,.3)"/>
   <circle cx="61" cy="67" r="5" fill="${skin}" stroke="${O}" stroke-width="1.3"/><circle cx="99" cy="67" r="5" fill="${skin}" stroke="${O}" stroke-width="1.3"/>
   ${logo}${sig ? `<text x="80" y="${logo ? 121 : 104}" text-anchor="middle" font-family="Big Shoulders Display,Impact,sans-serif" font-weight="800" font-size="${logo ? 10 : 16}" fill="${party}" letter-spacing="1">${sig}</text>` : ''}
   ${pet}</svg>`;
@@ -244,9 +280,33 @@ export function avatarPod(look = {}, opts = {}) {
 // Personaje de cuerpo entero con su mascota al lado (escaparate, armario y tienda).
 export function avatarFull(look = {}) {
   const L = { ...LOOK0, ...look };
-  const pet = L.pet && L.pet !== 'nada' ? `<g transform="translate(186 168) scale(.9)"><g class="petbob">${petSvg(L.pet)}</g></g>` : '';
+  const pet = L.pet && L.pet !== 'nada' ? `<g transform="translate(186 168) scale(.9)"><g class="petbob">${petSvg(L.pet, L.petSt || 0)}</g></g>` : '';
   return `<svg viewBox="0 0 290 262" aria-hidden="true"><g transform="translate(${pet ? 0 : 45} 0)">${figure(L)}</g>${pet}</svg>`;
 }
 
 // Miniatura para los botones de la tienda.
-export function petIcon(id) { return id === 'nada' ? '' : `<svg class="ico" viewBox="0 0 100 100" aria-hidden="true">${petSvg(id)}</svg>`; }
+export function petIcon(id, st = 0) { return id === 'nada' ? '' : `<svg class="ico" viewBox="0 0 100 100" aria-hidden="true">${petSvg(id, st)}</svg>`; }
+
+// Pancarta en el público (viewBox del público: 1000×70).
+export function pancartaSvg(look = {}) {
+  const L = { ...LOOK0, ...look }, c = col('party', L.party);
+  const sig = String(L.siglas || '').replace(/[<>&"']/g, '').slice(0, 5).toUpperCase() || 'YO';
+  const txt = { siglas: sig, vamos: '¡VAMOS!', corazon: '♥', estrella: '★' }[L.pancarta];
+  if (!txt) return '';
+  return `<g class="pancarta" transform="translate(150 6) rotate(-4)"><path d="M10 50V14M90 50V14" stroke="#c9b28a" stroke-width="3"/><rect x="0" y="0" width="100" height="30" rx="3" fill="#fff3e8" stroke="${c}" stroke-width="3"/>
+   <text x="50" y="22" text-anchor="middle" font-family="Big Shoulders Display,Impact,sans-serif" font-weight="900" font-size="${txt.length > 3 ? 19 : 24}" fill="${c}">${txt}</text></g>`;
+}
+
+// Maqueta del plató para la tienda y el armario: fondo, focos, atril y pancarta.
+export function stageSvg(look = {}) {
+  const L = { ...LOOK0, ...look }, [top, mid] = FONDOS[L.fondo] || FONDOS.granate, fc = focosColors(L.focos);
+  const id = 'st' + Math.random().toString(36).slice(2, 7);
+  const cone = (x1, x2, x3, i) => `<path d="M${x1} 0L${x2} 200H${x3}Z" fill="url(#${id}c${i})"/>`;
+  const conf = L.fondo === 'confeti' ? Array.from({ length: 26 }, (_, i) => `<rect x="${(i * 37) % 300}" y="${(i * 53) % 150}" width="5" height="3" fill="${['#ffcf5a', '#2fd3c4', '#ff5a3d', '#b06ee0'][i % 4]}" transform="rotate(${i * 29} ${(i * 37) % 300} ${(i * 53) % 150})" opacity=".8"/>`).join('') : '';
+  return `<svg viewBox="0 0 300 200" aria-hidden="true"><defs><radialGradient id="${id}g" cx=".5" cy="0" r="1.1"><stop offset="0" stop-color="${top}"/><stop offset=".48" stop-color="${mid}"/><stop offset="1" stop-color="#12030a"/></radialGradient>
+   ${fc.map((c, i) => `<linearGradient id="${id}c${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c}" stop-opacity=".5"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></linearGradient>`).join('')}</defs>
+   <rect width="300" height="200" fill="url(#${id}g)"/>${conf}${cone(50, 10, 110, 0)}${cone(250, 190, 290, 1)}${cone(150, 110, 190, 2)}
+   <g transform="translate(90 40) scale(.75)">${avatarPod(L, { halo: false })}</g>
+   <g transform="translate(-50 148) scale(.45)">${pancartaSvg(L)}</g>
+   <path d="M0 186Q40 172 80 186T160 186T240 186T300 186V200H0Z" fill="#0e0207"/></svg>`;
+}

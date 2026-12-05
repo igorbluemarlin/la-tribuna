@@ -84,7 +84,7 @@ export function streakRisk(prof) {
 // Al terminar un debate: suma a las misiones, marca el día y paga lo que toque.
 // Devuelve { fp, lines:[texto] } para enseñarlo en el veredicto.
 export function onDebate(prof, c) {
-  const m = ensure(prof), r = prof.racha, today = dayKey(), lines = [];
+  const m = ensure(prof), r = prof.racha, today = dayKey(), lines = [], done = { d: 0, w: 0, chest: false };
   let fp = 0;
   const first = !r.days.includes(today);
   // racha: si ayer quedó en blanco pero anteayer jugaste, un comodín de racha la salva
@@ -98,14 +98,14 @@ export function onDebate(prof, c) {
   for (const [d, p] of STREAK_PRIZES) if (s >= d && r.paid < d) { r.paid = d; fp += p; lines.push(`¡Racha de ${d} días! +${p} FP`); }
   if (s === 1 && r.paid > 1) r.paid = 0; // racha nueva: los premios vuelven a estar disponibles
   // misiones
-  const step = (list) => list.forEach((st) => {
+  const step = (list, kind) => list.forEach((st) => {
     const d = def(st.id); if (!d || st.p >= d.n) return;
     st.p = Math.min(d.n, st.p + (d.add(c, first) || 0));
-    if (st.p >= d.n) { fp += d.fp; lines.push(`Misión cumplida: ${d.nm} · +${d.fp} FP`); }
+    if (st.p >= d.n) { fp += d.fp; done[kind]++; lines.push(`Misión cumplida: ${d.nm} · +${d.fp} FP`); }
   });
-  step(m.list); step(m.wlist);
-  if (!m.chest && m.list.every((st) => st.p >= def(st.id).n)) { m.chest = true; fp += ALL_DONE_FP; lines.push(`Cofre del día: tres misiones completadas · +${ALL_DONE_FP} FP`); }
-  return { fp, lines };
+  step(m.list, 'd'); step(m.wlist, 'w');
+  if (!m.chest && m.list.every((st) => st.p >= def(st.id).n)) { m.chest = true; done.chest = true; fp += ALL_DONE_FP; lines.push(`Cofre del día: tres misiones completadas · +${ALL_DONE_FP} FP`); }
+  return { fp, lines, done };
 }
 
 /* ---------- vistas ---------- */

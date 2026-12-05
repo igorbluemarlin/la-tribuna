@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Archivo:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/tribuna.css">
-<link rel="modulepreload" href="js/app.js"><link rel="modulepreload" href="js/config.js"><link rel="modulepreload" href="js/topics.js"><link rel="modulepreload" href="js/judges.js"><link rel="modulepreload" href="js/engine.js"><link rel="modulepreload" href="js/voice.js"><link rel="modulepreload" href="js/ranking.js"><link rel="modulepreload" href="js/achievements.js"><link rel="modulepreload" href="js/avatar.js"><link rel="modulepreload" href="js/share.js"><link rel="modulepreload" href="js/missions.js">
+<link rel="modulepreload" href="js/app.js"><link rel="modulepreload" href="js/config.js"><link rel="modulepreload" href="js/topics.js"><link rel="modulepreload" href="js/judges.js"><link rel="modulepreload" href="js/engine.js"><link rel="modulepreload" href="js/voice.js"><link rel="modulepreload" href="js/ranking.js"><link rel="modulepreload" href="js/achievements.js"><link rel="modulepreload" href="js/avatar.js"><link rel="modulepreload" href="js/share.js"><link rel="modulepreload" href="js/missions.js"><link rel="modulepreload" href="js/progress.js"><link rel="modulepreload" href="js/rhetoric.js"><link rel="modulepreload" href="js/fx.js">
 <link rel="preconnect" href="https://vitjzdfsqaikgsyvtmmk.supabase.co" crossorigin>
 </head>
 <body>
@@ -25,7 +25,7 @@
     <span class="word"><small>La</small>Tribuna</span>
   </a>
   <nav class="nav" aria-label="Secciones">
-    <a href="#misiones">Misiones</a><a href="#jurado">Jurado</a><a href="#ranking">Ranking</a><a href="#tienda">Tienda</a><a href="#armario">Avatar</a><a href="#trofeos">Trofeos</a><a href="#como">Cómo jugar</a>
+    <a href="#misiones">Misiones</a><a href="#temporada">Temporada</a><a href="#carrera">Carrera</a><a href="#tienda">Tienda</a><a href="#armario">Avatar</a><a href="#trofeos">Trofeos</a><a href="#ranking">Ranking</a>
   </nav>
   <span class="elo" id="elo" title="Tu puntuación">ELO <b>1200</b></span>
   <a class="elo fpchip" id="fpchip" href="#tienda" title="Fondos públicos: gástalos en la tienda"><b>0</b> FP</a>
@@ -40,14 +40,16 @@
       <path d="M10 32h44l-5 30H15z" fill="#fff3e8"/>
       <path d="M17 36h5.2l-1.8 22h-5z" fill="#e5484d"/><path d="M24.4 36h5.2l-.9 22h-5z" fill="#f2a33a"/><path d="M29.4 36h5.2v22h-5.2z" fill="#4b8cf5"/><path d="M36.6 36h5.2l.9 22h-5z" fill="#b06ee0"/><path d="M44 36h5.2l-1.6 22h-5z" fill="#35c27f"/>
     </symbol>
-    <linearGradient id="cone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3d6" stop-opacity=".45"/><stop offset="1" stop-color="#fff3d6" stop-opacity="0"/></linearGradient>
+    <linearGradient id="cone0" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3d6" stop-opacity=".45"/><stop offset="1" stop-color="#fff3d6" stop-opacity="0"/></linearGradient>
+    <linearGradient id="cone1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3d6" stop-opacity=".45"/><stop offset="1" stop-color="#fff3d6" stop-opacity="0"/></linearGradient>
+    <linearGradient id="cone2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3d6" stop-opacity=".45"/><stop offset="1" stop-color="#fff3d6" stop-opacity="0"/></linearGradient>
     <symbol id="head" viewBox="0 0 40 50"><circle cx="20" cy="14" r="11"/><path d="M0 50c0-16 9-26 20-26s20 10 20 26z"/></symbol>
   </defs>
 </svg>
 
 <section class="stage" id="stage" aria-label="Plató de La Tribuna">
   <svg class="spots" viewBox="0 0 1000 400" preserveAspectRatio="none" aria-hidden="true">
-    <path d="M160 0L40 400h300z" fill="url(#cone)"/><path d="M840 0L660 400h300z" fill="url(#cone)"/><path d="M500 0L380 400h240z" fill="url(#cone)" opacity=".6"/>
+    <path d="M160 0L40 400h300z" fill="url(#cone0)"/><path d="M840 0L660 400h300z" fill="url(#cone1)"/><path d="M500 0L380 400h240z" fill="url(#cone2)" opacity=".6"/>
   </svg>
   <div class="bench" id="bench"></div>
   <div class="desk" id="desk"></div>
@@ -62,6 +64,7 @@
 <main id="app"></main>
 
 <div id="home-extra">
+  <section class="band hubband" aria-label="Tu progreso"><div class="wrap"><div id="hub"></div></div></section>
   <section class="band alt" id="misiones">
     <div class="wrap two">
       <div><h2>Misiones</h2><p class="lead" style="margin-bottom:18px">Tres misiones nuevas cada día y tres cada semana. Se cumplen jugando y pagan fondos públicos al momento.</p><div id="mis"></div></div>
@@ -94,6 +97,7 @@
         <li><span class="tc">Después</span><b>Veredicto</b><span>Los cinco jueces deliberan uno a uno y votan. Gana quien sume más votos. Recibes un informe de oratoria y tu ELO sube o baja.</span></li>
       </ol>
       <p class="lead" style="margin-top:28px">Tienes dos comodines por debate: <b>Pedir dato</b> (la IA te da una cifra aproximada para tu postura) y <b>Objeción</b> (marcas una falacia del rival; si el moderador te da la razón, sumas un punto de fondo con cada juez). Cada día hay un <b>reto diario</b> con la misma moción y el mismo jurado para todos, y una <b>campaña</b> de diez debates con jefe final.</p>
+      <p class="lead">Antes de hablar, mira el <b>humor del jurado</b> (hay jueces con prisa, gruñones o con ganas de datos), la <b>personalidad del rival</b> y su punto débil, y elige hasta dos <b>cartas de retórica</b>: si cumples lo que piden, los jueces a los que les gustan te suben un punto. Cada debate te da experiencia para tu <b>nivel de orador</b>, puntos para el <b>pase de temporada</b> gratuito del mes, <b>afinidad</b> con cada juez y crecimiento para tu mascota. Al acabar, puedes <b>retar a un amigo</b> con un enlace al mismo debate.</p>
       <p class="fine">La IA funciona dentro de tu navegador (Gemini Nano en Chrome o un modelo abierto vía WebGPU): tus debates no salen de tu ordenador. Ojo: el dictado por voz de Chrome sí envía el audio a Google para transcribirlo. Si prefieres que no, escribe en vez de hablar.</p>
     </div>
   </section>

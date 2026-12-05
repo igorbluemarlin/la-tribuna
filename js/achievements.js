@@ -22,7 +22,18 @@ export const ACHIEVEMENTS = [
   { id: 'reto7', tr: 'micro', tier: 'oro', nm: 'Tertuliano fijo', d: 'Juega el reto diario 7 días seguidos.', ok: (c) => (c.prof.daily.streak || 0) >= 7 },
   { id: 'jefe', tr: 'corona', tier: 'oro', nm: 'Cátedra', d: 'Derrota al jefe final de la campaña.', ok: (c) => c.win && c.dif === 'jefe' },
   { id: 'campana', tr: 'copa', tier: 'platino', nm: 'Campaña completa', d: 'Termina los diez debates de la campaña.', ok: (c) => (c.prof.camp.done || 0) > 0 },
-  { id: 'elo1400', tr: 'corona', tier: 'platino', nm: 'Orador de prestigio', d: 'Llega a 1400 de ELO.', ok: (c) => c.prof.rating >= 1400 }
+  { id: 'elo1400', tr: 'corona', tier: 'platino', nm: 'Orador de prestigio', d: 'Llega a 1400 de ELO.', ok: (c) => c.prof.rating >= 1400 },
+  // Secretos: no se dice cómo se consiguen hasta que los ganas.
+  { id: 'remontada', secret: true, tr: 'llama', tier: 'oro', nm: 'Remontada', d: 'Gana después de que los dos primeros jueces votaran a la IA.', ok: (c) => { const v = c.panel.map((j) => c.votes[j.id]).filter(Boolean); return c.win && v[0] === 'ia' && v[1] === 'ia'; } },
+  { id: 'nocturno', secret: true, tr: 'estrella', tier: 'bronce', nm: 'Tertulia de madrugada', d: 'Termina un debate entre la una y las cinco de la mañana.', ok: (c) => c.win != null && new Date().getHours() >= 1 && new Date().getHours() < 5 },
+  { id: 'zoo', secret: true, tr: 'medalla', tier: 'plata', nm: 'Arca de Noé', d: 'Ten tres mascotas.', ok: (c) => (c.prof.owned || []).filter((x) => x.startsWith('pet:')).length >= 3 },
+  { id: 'estilista', secret: true, tr: 'placa', tier: 'oro', nm: 'Icono de estilo', d: 'Ten veinte objetos de la tienda.', ok: (c) => (c.prof.owned || []).length >= 20 },
+  { id: 'fiel30', secret: true, tr: 'llama', tier: 'platino', nm: 'Treinta días de fuego', d: 'Llega a una racha de 30 días seguidos.', ok: (c) => ((c.prof.racha || {}).best || 0) >= 30 },
+  { id: 'idolo', secret: true, tr: 'laurel', tier: 'oro', nm: 'Ídolo del jurado', d: 'Llega a Incondicional con un juez.', ok: (c) => Object.values(c.prof.af || {}).some((n) => n >= 50) },
+  { id: 'duelista', secret: true, tr: 'mazo', tier: 'plata', nm: 'Duelista', d: 'Gana un duelo a un amigo.', ok: (c) => c.duel === 1 },
+  { id: 'baraja', secret: true, tr: 'micro', tier: 'plata', nm: 'Jugada de cartas', d: 'Cumple dos cartas de retórica en el mismo debate.', ok: (c) => (c.cardsHit || 0) >= 2 },
+  { id: 'leyenda', secret: true, tr: 'corona', tier: 'platino', nm: 'Mascota legendaria', d: 'Haz que una mascota llegue a Legendaria.', ok: (c) => Object.values(c.prof.petxp || {}).some((n) => n >= 600) },
+  { id: 'showman', secret: true, tr: 'estrella', tier: 'oro', nm: 'Espectáculo total', d: 'Consigue tres bonus de estilo en un debate.', ok: (c) => (c.styleN || 0) >= 3 }
 ];
 
 export const TIERS = {
