@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La Tribuna · Debate contra la IA</title>
+<meta name="description" content="Juego de oratoria y debate: defiende una moción contra una IA ante un jurado de cinco españoles de ideologías distintas. Gratis, sin registro, la IA corre en tu navegador.">
+<meta property="og:title" content="La Tribuna · Debate contra la IA">
+<meta property="og:description" content="Defiende tu postura contra una IA y convence a un jurado de cinco ideologías distintas.">
+<!-- Cuando publiques la web, cambia esta ruta por la URL completa (https://tu-dominio/assets/og.png) para que WhatsApp, X, etc. muestren la imagen. -->
+<meta property="og:image" content="assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#1c0610">
+<link rel="icon" href="assets/logo-mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Archivo:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/tribuna.css">
+</head>
+<body>
+<header class="bar">
+  <a class="brand" href="#" id="home-link" aria-label="La Tribuna, inicio">
+    <svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><use href="#lectern"/></svg>
+    <span class="word"><small>La</small>Tribuna</span>
+  </a>
+  <nav class="nav" aria-label="Secciones">
+    <a href="#jurado">El jurado</a><a href="#ranking">Ranking</a><a href="#como">Cómo se juega</a>
+  </nav>
+  <span class="elo" id="elo" title="Tu puntuación">ELO <b>1200</b></span>
+</header>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="lectern" viewBox="0 0 64 64">
+      <path d="M32 4a6 6 0 0 1 6 6v8a6 6 0 0 1-12 0v-8a6 6 0 0 1 6-6z" fill="#fff3e8"/>
+      <path d="M22 16a10 10 0 0 0 20 0" fill="none" stroke="#fff3e8" stroke-width="3" stroke-linecap="round"/>
+      <rect x="30.5" y="26" width="3" height="6" fill="#fff3e8"/>
+      <path d="M10 32h44l-5 30H15z" fill="#fff3e8"/>
+      <path d="M17 36h5.2l-1.8 22h-5z" fill="#e5484d"/><path d="M24.4 36h5.2l-.9 22h-5z" fill="#f2a33a"/><path d="M29.4 36h5.2v22h-5.2z" fill="#4b8cf5"/><path d="M36.6 36h5.2l.9 22h-5z" fill="#b06ee0"/><path d="M44 36h5.2l-1.6 22h-5z" fill="#35c27f"/>
+    </symbol>
+    <linearGradient id="cone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3d6" stop-opacity=".45"/><stop offset="1" stop-color="#fff3d6" stop-opacity="0"/></linearGradient>
+    <symbol id="head" viewBox="0 0 40 50"><circle cx="20" cy="14" r="11"/><path d="M0 50c0-16 9-26 20-26s20 10 20 26z"/></symbol>
+  </defs>
+</svg>
+
+<section class="stage" id="stage" aria-label="Plató de La Tribuna">
+  <svg class="spots" viewBox="0 0 1000 400" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M160 0L40 400h300z" fill="url(#cone)"/><path d="M840 0L660 400h300z" fill="url(#cone)"/><path d="M500 0L380 400h240z" fill="url(#cone)" opacity=".6"/>
+  </svg>
+  <div class="bench" id="bench"></div>
+  <div class="desk" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="floor">
+    <div class="pod you" id="pod-you"></div>
+    <div class="screen" id="screen" aria-live="polite"></div>
+    <div class="pod ia" id="pod-ia"></div>
+  </div>
+  <svg class="crowd" viewBox="0 0 1000 70" preserveAspectRatio="xMidYMax slice" aria-hidden="true" id="crowd"></svg>
+</section>
+
+<main id="app"></main>
+
+<div id="home-extra">
+  <section class="band" id="jurado">
+    <div class="wrap">
+      <h2>El jurado: cinco Españas</h2>
+      <p class="lead">No basta con tener razón. Tienes que convencer a gente que no piensa como tú. Cada juez puntúa fondo, forma y conexión con sus valores, y vota. Gana quien consiga tres votos.</p>
+      <div class="jgrid" id="jgrid"></div>
+    </div>
+  </section>
+  <section class="band alt" id="ranking">
+    <div class="wrap two">
+      <div><h2>Ranking global</h2><div id="rank"></div></div>
+      <div><h2>Tu ficha</h2><div id="ficha"></div></div>
+    </div>
+  </section>
+  <section class="band" id="como">
+    <div class="wrap">
+      <h2>Cómo se juega</h2>
+      <div class="how">
+        <div><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="6" y="10" width="52" height="36" rx="5" fill="#ffcf5a"/><path d="M14 22h36M14 30h28M14 38h20" stroke="#2a0a10" stroke-width="4" stroke-linecap="round"/><path d="M22 46l-6 10 14-10z" fill="#ffcf5a"/></svg><h3>Recibes una moción</h3><p>Más de 200 temas de la España actual en 22 categorías, sin repetir, y la IA puede inventar más. Te toca defenderla o atacarla.</p></div>
+        <div><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="24" y="6" width="16" height="30" rx="8" fill="#2fd3c4"/><path d="M16 28a16 16 0 0 0 32 0" fill="none" stroke="#2fd3c4" stroke-width="4" stroke-linecap="round"/><path d="M32 44v12M22 58h20" stroke="#2fd3c4" stroke-width="4" stroke-linecap="round"/></svg><h3>Debates a contrarreloj</h3><p>Apertura, réplica, cruce y cierre. Hablas al micrófono o escribes. La IA te contesta en voz alta y te rebate punto por punto.</p></div>
+        <div><svg viewBox="0 0 64 64" aria-hidden="true"><g fill="#ff5a3d"><circle cx="12" cy="20" r="6"/><circle cx="32" cy="14" r="6"/><circle cx="52" cy="20" r="6"/></g><path d="M4 50c2-14 14-20 28-20s26 6 28 20z" fill="#ff5a3d"/><path d="M24 40l6 6 12-12" stroke="#fff3e8" stroke-width="4" fill="none" stroke-linecap="round"/></svg><h3>El jurado decide</h3><p>Cinco jueces de ideologías distintas votan y te explican por qué. Recibes un informe de oratoria y tu ELO sube o baja.</p></div>
+      </div>
+      <p class="fine">La IA funciona dentro de tu navegador (Gemini Nano en Chrome o un modelo abierto vía WebGPU): tus debates no salen de tu ordenador. Ojo: el dictado por voz de Chrome sí envía el audio a Google para transcribirlo. Si prefieres que no, escribe en vez de hablar.</p>
+    </div>
+  </section>
+  <footer class="foot"><div class="wrap"><span class="word small"><small>La</small>Tribuna</span><span>Juego de debate gratuito y sin registro. Los jueces y el rival son personajes ficticios que representan sensibilidades, no partidos.</span></div></footer>
+</div>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

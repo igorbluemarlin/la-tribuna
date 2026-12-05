@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630">
+  <defs>
+    <radialGradient id="g" cx="50%" cy="0%" r="90%"><stop offset="0" stop-color="#7a1a2e"/><stop offset=".55" stop-color="#3a0f1c"/><stop offset="1" stop-color="#12030a"/></radialGradient>
+    <linearGradient id="c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3d6" stop-opacity=".4"/><stop offset="1" stop-color="#fff3d6" stop-opacity="0"/></linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#g)"/>
+  <path d="M200 0L60 630h320z" fill="url(#c)"/><path d="M1000 0L820 630h320z" fill="url(#c)"/>
+  <g transform="translate(470 110) scale(4)">
+    <path d="M32 4a6 6 0 0 1 6 6v8a6 6 0 0 1-12 0v-8a6 6 0 0 1 6-6z" fill="#fff3e8"/>
+    <path d="M22 16a10 10 0 0 0 20 0" fill="none" stroke="#fff3e8" stroke-width="3" stroke-linecap="round"/>
+    <rect x="30.5" y="26" width="3" height="6" fill="#fff3e8"/>
+    <path d="M10 32h44l-5 30H15z" fill="#fff3e8"/>
+    <path d="M17 36h5.2l-1.8 22h-5z" fill="#e5484d"/><path d="M24.4 36h5.2l-.9 22h-5z" fill="#f2a33a"/><path d="M29.4 36h5.2v22h-5.2z" fill="#4b8cf5"/><path d="M36.6 36h5.2l.9 22h-5z" fill="#b06ee0"/><path d="M44 36h5.2l-1.6 22h-5z" fill="#35c27f"/>
+  </g>
+  <text x="600" y="470" text-anchor="middle" font-family="Impact, 'Arial Narrow', sans-serif" font-size="120" fill="#fff3e8" letter-spacing="2">LA TRIBUNA</text>
+  <text x="600" y="540" text-anchor="middle" font-family="Arial, sans-serif" font-size="34" fill="#d8b9b0">Debate contra la IA ante un jurado de cinco ideologías</text>
+</svg>
