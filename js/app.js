@@ -4,8 +4,9 @@ import { JUDGES, drawPanel, portrait, judge as J } from './judges.js';
 import * as AI from './engine.js';
 import * as Voice from './voice.js';
 import * as Rank from './ranking.js';
-import { ACHIEVEMENTS, checkAchievements } from './achievements.js';
-import { CATALOG, LOOK0, avatarPod, price, owns, payMilestones, nextMilestone, MILESTONE, MILESTONE_FP, WIN_FP, ACH_FP } from './avatar.js';
+import { ACHIEVEMENTS, TIERS, checkAchievements, settleTrophies, trophySvg } from './achievements.js';
+import { ensure as ensureMis, onDebate, missionsHtml, calendarHtml, streakNow, streakRisk, flame, FREEZE_FP, FREEZE_MAX } from './missions.js';
+import { CATALOG, LOOK0, avatarPod, avatarFull, petIcon, itemName, price, owns, payMilestones, nextMilestone, MILESTONE, MILESTONE_FP, WIN_FP } from './avatar.js';
 import { drawCard, shareCard } from './share.js';
 
 const $ = (id) => document.getElementById(id);
@@ -44,7 +45,7 @@ const FALLACIES = ['Ataque personal (ad hominem)', 'Hombre de paja', 'Falso dile
 
 /* ---------- estado ---------- */
 const P0 = { alias: '', rating: 1200, wins: 0, losses: 0, games: 0, streak: 0, bestStreak: 0, best: 1200, hist: [], jz: {}, used: [], quality: 'ligero',
-  fp: 0, fpMil: 0, owned: [], look: { ...LOOK0 }, ach: {}, daily: { last: '', streak: 0, res: null }, camp: { active: false, lvl: 1, lives: 3, best: 0, done: 0 }, frases: [] };
+  fp: 0, fpMil: 0, owned: [], look: { ...LOOK0 }, ach: {}, achPaid: {}, mis: {}, racha: {}, daily: { last: '', streak: 0, res: null }, camp: { active: false, lvl: 1, lives: 3, best: 0, done: 0 }, frases: [] };
 const fresh = () => JSON.parse(JSON.stringify(P0));
 let prof = fresh();
 try {
@@ -52,13 +53,13 @@ try {
   prof = Object.assign(fresh(), st);
   // Perfiles antiguos: se completan los apartados nuevos sin compartir referencias con P0.
   for (const k of ['look', 'daily', 'camp']) prof[k] = Object.assign(fresh()[k], st[k] || {});
-  for (const k of ['jz', 'ach']) prof[k] = Object.assign({}, st[k] || {});
+  for (const k of ['jz', 'ach', 'achPaid', 'mis', 'racha']) prof[k] = Object.assign({}, st[k] || {});
   for (const k of ['hist', 'used', 'owned', 'frases']) if (!Array.isArray(prof[k])) prof[k] = [];
   prof.bestStreak = Math.max(prof.bestStreak || 0, prof.streak || 0);
 } catch (e) {}
 const saveLocal = () => { try { localStorage.setItem('tribuna:perfil', JSON.stringify(prof)); } catch (e) {} };
 // Hitos de ELO ya alcanzados antes de que existieran los fondos públicos: se pagan al cargar.
-{ const f = payMilestones(prof); if (f) prof.fp += f; if (prof.wins > 0 && !prof.ach.primera) prof.ach.primera = Date.now(); saveLocal(); }
+{ const f = payMilestones(prof); if (f) prof.fp += f; if (prof.wins > 0 && !prof.ach.primera) prof.ach.primera = Date.now(); prof.fp += settleTrophies(prof); saveLocal(); }
 
 // Repeticiones: las últimas 20 partidas completas, aparte del perfil.
 const DKEY = 'tribuna:debates';
@@ -87,7 +88,22 @@ const MODE_NM = { libre: 'Debate libre', diario: 'Reto diario', campana: 'Campa�
 
 /* ---------- plató ---------- */
 function podSvg() {
-  return `<svg viewBox="0 0 160 132" aria-hidden="true"><ellipse class="halo" cx="80" cy="124" rx="76" ry="8" fill="var(--ia)"/><rect x="62" y="10" width="36" height="32" rx="10" fill="#2b2b36"/><rect x="68" y="20" width="24" height="8" rx="4" fill="var(--ia)"/><path d="M80 10V2" stroke="#2b2b36" stroke-width="3"/><circle cx="80" cy="2" r="3" fill="var(--ia)"/><path d="M52 72c0-16 12-28 28-28s28 12 28 28z" fill="var(--ia)"/><path d="M36 66h88l-9 62H45z" fill="#4a1220"/><path d="M36 66h88l-2 9H38z" fill="var(--ia)"/><path d="M114 66l-9 62h10l9-62z" fill="rgba(0,0,0,.3)"/><rect x="74" y="56" width="12" height="4" rx="2" fill="#ddd"/></svg>`;
+  // La IA: un robot de tertulia con el mismo trazo cartoon que el jugador. Mismo atril (viewBox 160×132).
+  const o = 'stroke="#2a1220" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"';
+  return `<svg viewBox="0 0 160 132" aria-hidden="true"><ellipse class="halo" cx="80" cy="124" rx="76" ry="8" fill="var(--ia)"/>
+  <path d="M80 10V3" stroke="#2a1220" stroke-width="2.4"/><circle cx="80" cy="3" r="3.4" fill="var(--ia)" ${o}/>
+  <path d="M48 70C48 56 61 50 80 50C99 50 112 56 112 70Z" fill="var(--ia)" ${o}/><path d="M66 56Q80 62 94 56" stroke="#ffffff" stroke-width="1.6" fill="none" opacity=".45"/>
+  <rect x="74" y="44" width="12" height="9" fill="#4a4a5c" ${o}/>
+  <rect x="49" y="21" width="8" height="16" rx="3" fill="#5a5a6e" ${o}/><rect x="103" y="21" width="8" height="16" rx="3" fill="#5a5a6e" ${o}/>
+  <rect x="54" y="8" width="52" height="40" rx="14" fill="#ece6f2" ${o}/>
+  <rect x="59" y="14" width="42" height="28" rx="9" fill="#17131f"/>
+  <ellipse cx="70" cy="26" rx="5" ry="6.2" fill="var(--ia)"/><ellipse cx="90" cy="26" rx="5" ry="6.2" fill="var(--ia)"/>
+  <circle cx="68.4" cy="23.8" r="1.8" fill="#ffffff"/><circle cx="88.4" cy="23.8" r="1.8" fill="#ffffff"/>
+  <path d="M74 35Q80 39.5 86 35" stroke="var(--ia)" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <path d="M60 12Q66 9 74 9.5" stroke="#ffffff" stroke-width="2" fill="none" stroke-linecap="round" opacity=".8"/>
+  <path d="M36 66h88l-9 62H45z" fill="#4a1220" stroke="#2a1220" stroke-width="1.2"/><path d="M36 66h88l-2 9H38z" fill="var(--ia)"/><path d="M114 66l-9 62h10l9-62z" fill="rgba(0,0,0,.3)"/>
+  <circle cx="61" cy="67" r="5" fill="#5a5a6e" ${o}/><circle cx="99" cy="67" r="5" fill="#5a5a6e" ${o}/>
+</svg>`;
 }
 function drawBench() {
   $('bench').innerHTML = S.panel.map((j) => `<div class="judge" id="j-${j.id}">${portrait(j)}</div>`).join('');
@@ -129,6 +145,7 @@ function home() {
   const dailyRes = r ? `Reto de hoy: ${r.votos}–${r.total - r.votos}` : 'Reto de hoy: abandonado';
   screen(`<h1 class="hook">Convence al jurado. <span>Gana a la IA.</span></h1>
    <p class="sub">Defiende una moción contra una IA ante cinco jueces que no piensan como tú. Gratis y sin registro.</p>
+   ${streakChip()}
    <div class="chyron"><span class="tab">Reto de hoy</span><span class="txt">${esc(dc.topic.mocion)}</span></div>
    <p class="hint">El mismo jurado y la misma moción para todos · defiendes ${dc.side === 'favor' ? 'a favor' : 'en contra'} · rival Tertuliano${prof.daily.streak > 1 ? ` · racha de ${prof.daily.streak} días` : ''}</p>
    <div class="row">${done ? `<button class="btn big" id="free">Debate libre</button><a class="btn ghost" href="#ranking" id="dailyrank">${dailyRes} · ver ranking</a>`
@@ -138,7 +155,7 @@ function home() {
   $('free').onclick = () => toSetup('libre', nextMotion(prof.used) || ALL[Math.floor(Math.random() * ALL.length)]);
   $('camp').onclick = () => toSetup('campana', nextMotion(prof.used) || ALL[Math.floor(Math.random() * ALL.length)]);
   if ($('dailyrank')) $('dailyrank').onclick = () => { S.rankTab = 'reto'; renderRank(); };
-  renderJurado(); renderRank();
+  renderJurado(); renderRank(); renderMissions();
 }
 function pillText() {
   if (!det) return 'Comprobando si tu navegador puede ejecutar la IA…';
@@ -146,6 +163,20 @@ function pillText() {
   if (kind === 'nano') return det.nano === 'available' ? 'Tu Chrome trae Gemini Nano: listo para jugar, gratis y sin conexión.' : 'Tu Chrome puede descargar Gemini Nano (una vez) para jugar gratis.';
   if (kind === 'webllm') return `Jugarás con un modelo abierto en tu navegador (descarga de unos ${CONFIG.WEBLLM_MODELS[prof.quality].gb} GB la primera vez).`;
   return `Este dispositivo no puede ejecutar la IA localmente. <a href="${esc(CONFIG.CLAUDE_URL)}" target="_blank" rel="noopener">Juega a la versión con Claude</a>.`;
+}
+// Misiones y racha (portada).
+function renderMissions() {
+  ensureMis(prof);
+  $('mis').innerHTML = missionsHtml(prof);
+  $('racha').innerHTML = calendarHtml(prof);
+  $('buyfreeze').onclick = () => {
+    if (prof.racha.freeze >= FREEZE_MAX || prof.fp < FREEZE_FP) return;
+    prof.fp -= FREEZE_FP; prof.racha.freeze++; saveLocal(); eloChip(); renderMissions();
+  };
+}
+function streakChip() {
+  const s = streakNow(prof), risk = streakRisk(prof);
+  return `<a class="streakchip${risk === 'risk' ? ' risk' : ''}" href="#misiones">${flame(s ? 'on' : '')}<b>${s}</b> ${s === 1 ? 'día' : 'días'} de racha${risk === 'risk' ? ' · ¡juega hoy para no perderla!' : ''} · misiones</a>`;
 }
 function renderJurado() {
   $('jgrid').innerHTML = JUDGES.map((j) => {
@@ -157,8 +188,8 @@ function renderJurado() {
 function fpBox() {
   const nm = nextMilestone(prof), pct = Math.max(0, Math.min(100, Math.round((prof.best - (nm - MILESTONE)) / MILESTONE * 100)));
   return `<div class="fpbox"><div class="fpnum"><b>${prof.fp}</b><span>fondos públicos</span></div>
-   <div class="prog"><i style="width:${pct}%"></i></div><p class="hint">Tu récord de ELO es ${prof.best}. Al llegar a <b>${nm}</b> cobras +${MILESTONE_FP} FP. Gástalos en tu personaje, su ropa y el logo de tu partido.</p>
-   <div class="row" style="margin-top:10px"><a class="btn" href="#tienda">Ir a la tienda</a><a class="btn ghost" href="#trofeos">Sala de trofeos</a></div></div>`;
+   <div class="prog"><i style="width:${pct}%"></i></div><p class="hint">Tu récord de ELO es ${prof.best}. Al llegar a <b>${nm}</b> cobras +${MILESTONE_FP} FP. Cada trofeo también paga. Gástalos en tu personaje, su ropa, su mascota y el logo de tu partido.</p>
+   <div class="row" style="margin-top:10px"><a class="btn" href="#tienda">Ir a la tienda</a><a class="btn ghost" href="#armario">Mi avatar y armario</a><a class="btn ghost" href="#trofeos">Sala de trofeos</a></div></div>`;
 }
 function renderRank() {
   const me = Rank.me(), tab = S.rankTab;
@@ -640,8 +671,10 @@ function finish(res, votes, rep) {
   }
   if (win) fpGain += WIN_FP;
   fpGain += payMilestones(prof);
-  const got = checkAchievements({ win, pv, iv, votes, panel: S.panel, dif: dk, mode: S.mode, prof, obj: S.jk.obj, rec });
-  fpGain += got.length * ACH_FP; prof.fp += fpGain;
+  const actx = { win, pv, iv, votes, panel: S.panel, dif: dk, mode: S.mode, prof, obj: S.jk.obj, rec };
+  const got = checkAchievements(actx);
+  const md = onDebate(prof, actx);
+  fpGain += got.reduce((n, a) => n + a.fp, 0) + md.fp; prof.fp += fpGain;
   saveLocal(); storeDebate(rec); eloChip(); syncRank();
   S.view = 'verdict';
   lamps(votes, null);
@@ -657,7 +690,8 @@ function finish(res, votes, rep) {
   $('app').innerHTML = `<div class="panel"><div class="result" style="color:${win ? 'var(--you)' : 'var(--ia)'}">${win ? 'Has ganado' : 'Gana la IA'} ${pv}–${iv}</div>
    <p style="margin-top:10px">ELO ${delta >= 0 ? '+' : ''}${delta} → <b>${prof.rating}</b> · Rival ${esc(d.nm)}${prof.streak > 1 ? ` · Racha de ${prof.streak} victorias` : ''}${fpGain ? ` · <b class="fpg">+${fpGain} FP</b>` : ''}</p>
    ${campMsg ? `<p class="camp-msg">${esc(campMsg)}</p>` : ''}
-   ${got.length ? `<div class="achs">${got.map((a) => `<div class="ach on new"><b>${esc(a.nm)}</b><span>${esc(a.d)}</span><small>Logro nuevo · +${ACH_FP} FP</small></div>`).join('')}</div>` : ''}
+   ${md.lines.length ? `<ul class="mdone">${md.lines.map((l) => `<li>${esc(l)}</li>`).join('')}</ul>` : ''}<p class="hint">${flame('tiny on')} Racha de ${streakNow(prof)} ${streakNow(prof) === 1 ? 'día' : 'días'} · <a href="#misiones" id="tomis">ver misiones</a></p>
+   ${got.length ? `<div class="achs">${got.map((a) => `<div class="ach on new withcup"><span class="cup">${trophySvg(a, true)}</span><div><b>${esc(a.nm)}</b><span>${esc(a.d)}</span><small>Trofeo de ${TIERS[a.tier].nm.toLowerCase()} · +${a.fp} FP</small></div></div>`).join('')}</div>` : ''}
    ${o ? `<p class="hint">Objeción (${esc(o.fal)}): ${o.ok ? 'aceptada, +1 de fondo con cada juez.' : 'rechazada.'}</p>` : ''}
    <div class="jcards">${S.panel.map((j) => jcard(j, res[j.id], false)).join('')}</div></div>
   <div class="panel cols"><div><h2>Informe de oratoria</h2>
@@ -683,12 +717,13 @@ function finish(res, votes, rep) {
   if ($('campnext')) $('campnext').onclick = () => toSetup('campana', nextMotion(prof.used) || S.topic);
   if ($('dailyrank')) $('dailyrank').onclick = () => { S.rankTab = 'reto'; home(); $('ranking').scrollIntoView(); };
   $('inicio').onclick = home;
+  if ($('tomis')) $('tomis').onclick = (e) => { e.preventDefault(); home(); $('misiones').scrollIntoView(); };
   window.scrollTo({ top: 0 });
 }
 
 /* ---------- páginas: repetición, sala de trofeos y tienda ---------- */
-const PAGES = ['replay', 'trophies', 'shop'];
-function page(name) { stopAll(); S.view = name; S.side = null; $('home-extra').hidden = true; window.scrollTo({ top: 0 }); }
+const PAGES = ['replay', 'trophies', 'shop', 'closet'];
+function page(name) { stopAll(); const moved = S.view !== name; S.view = name; S.side = null; $('home-extra').hidden = true; if (moved) window.scrollTo({ top: 0 }); }
 function leave() { history.replaceState(null, '', location.pathname + location.search); home(); window.scrollTo({ top: 0 }); }
 function bindLeave() { document.querySelectorAll('[data-go]').forEach((b) => b.onclick = () => { if (b.dataset.go === 'home') leave(); else location.hash = b.dataset.go; }); }
 
@@ -741,14 +776,20 @@ function replay(id) {
 function trophies() {
   page('trophies'); pods(null); lamps(null, null);
   const nAch = ACHIEVEMENTS.filter((a) => prof.ach[a.id]).length, debs = loadDebates();
-  screen(`<div class="tag">Sala de trofeos</div><div class="mo">${esc(prof.alias || 'Tu ficha de orador')}</div><div class="hint">${nAch} de ${ACHIEVEMENTS.length} logros · ELO ${prof.rating} · ${prof.fp} FP</div>`);
+  const cobrado = ACHIEVEMENTS.filter((a) => prof.ach[a.id]).reduce((n, a) => n + a.fp, 0), pend = ACHIEVEMENTS.filter((a) => !prof.ach[a.id]).reduce((n, a) => n + a.fp, 0);
+  screen(`<div class="tag">Sala de trofeos</div><div class="mo">${esc(prof.alias || 'Tu ficha de orador')}</div><div class="hint">${nAch} de ${ACHIEVEMENTS.length} trofeos · ELO ${prof.rating} · ${prof.fp} FP</div>`);
   const cats = {};
   prof.hist.forEach((h) => { const c = h.cat || catOf(h.mocion) || 'Inventadas por la IA'; const x = cats[c] = cats[c] || { w: 0, l: 0 }; h.win ? x.w++ : x.l++; });
   const catRows = Object.entries(cats).sort((a, b) => (b[1].w + b[1].l) - (a[1].w + a[1].l));
   const avg = (z, k) => z && z.n && Array.isArray(z.s) ? (z.s[k] / z.n).toFixed(1) : '—';
+  const order = { platino: 0, oro: 1, plata: 2, bronce: 3 };
+  const list = ACHIEVEMENTS.slice().sort((a, b) => (!!prof.ach[b.id] - !!prof.ach[a.id]) || (order[a.tier] - order[b.tier]));
+  const vit = list.map((a) => { const on = !!prof.ach[a.id]; return `<div class="tro${on ? ' on' : ''} t-${a.tier}"><span class="cup">${trophySvg(a, on)}</span><b>${esc(a.nm)}</b><span class="d">${esc(a.d)}</span><small>${on ? `${TIERS[a.tier].nm} · ${fdate(prof.ach[a.id])} · +${a.fp} FP cobrados` : `${TIERS[a.tier].nm} · premio +${a.fp} FP`}</small></div>`; }).join('');
   $('app').innerHTML = `<div class="panel"><div class="stats six"><div><b>${prof.rating}</b>ELO</div><div><b>${prof.best}</b>Mejor ELO</div><div><b>${prof.wins}–${prof.losses}</b>Victorias–derrotas</div><div><b>${prof.bestStreak || 0}</b>Mejor racha</div><div><b>${prof.daily.streak || 0}</b>Días de reto seguidos</div><div><b>${prof.camp.best || 0}/10</b>Récord de campaña</div></div>
-   <div class="row"><button class="btn" data-go="#tienda">Tienda · ${prof.fp} FP</button><button class="btn ghost" data-go="home">Inicio</button></div></div>
-  <div class="panel"><h2>Logros</h2><div class="achs grid">${ACHIEVEMENTS.map((a) => `<div class="ach ${prof.ach[a.id] ? 'on' : ''}"><b>${esc(a.nm)}</b><span>${esc(a.d)}</span><small>${prof.ach[a.id] ? 'Conseguido el ' + fdate(prof.ach[a.id]) : 'Pendiente'}</small></div>`).join('')}</div></div>
+   <div class="row"><button class="btn" data-go="#tienda">Tienda · ${prof.fp} FP</button><button class="btn ghost" data-go="#armario">Mi avatar y armario</button><button class="btn ghost" data-go="home">Inicio</button></div></div>
+  <div class="panel"><h2>La vitrina</h2>
+   <p class="hint">${nAch} de ${ACHIEVEMENTS.length} trofeos. Cada trofeo paga fondos públicos al ganarlo: bronce ${TIERS.bronce.fp}, plata ${TIERS.plata.fp}, oro ${TIERS.oro.fp} y platino ${TIERS.platino.fp} FP. Llevas cobrados <b class="fpg">${cobrado} FP</b> en trofeos y quedan ${pend} FP por ganar.</p>
+   <div class="vitrina"><div class="shelves">${vit}</div></div></div>
   <div class="panel cols"><div><h2>Por juez</h2><div style="overflow-x:auto"><table class="tj"><thead><tr><th>Juez</th><th class="n">Te vota</th><th class="n">Fondo</th><th class="n">Forma</th><th class="n">Valores</th></tr></thead><tbody>
     ${JUDGES.map((j) => { const z = prof.jz[j.id], p = z && z.t ? Math.round(z.g / z.t * 100) : null; return `<tr style="--c:${j.color}"><td><span class="dot"></span><b>${j.nm}</b><div class="hint">${esc(j.perfil)}</div></td><td class="n">${p == null ? '—' : `${p} %<div class="hint">${z.g}/${z.t}</div>`}</td><td class="n">${avg(z, 0)}</td><td class="n">${avg(z, 1)}</td><td class="n">${avg(z, 2)}</td></tr>`; }).join('')}
    </tbody></table></div><p class="hint">Notas medias que te pone cada juez (sobre 10).</p></div>
@@ -758,45 +799,104 @@ function trophies() {
   bindLeave();
 }
 
-function shop() {
-  page('shop');
-  const t = S.try, look = { ...prof.look, ...(t ? { [t.k]: t.id } : {}) };
-  pods(null);
-  const nm = nextMilestone(prof), pct = Math.max(0, Math.min(100, Math.round((prof.best - (nm - MILESTONE)) / MILESTONE * 100)));
-  screen(`<div class="tag">Fondos públicos</div><div class="mo">Tienes ${prof.fp} FP</div><div class="hint">Próximo hito: ELO ${nm} → +${MILESTONE_FP} FP</div>`);
-  let buy = '';
-  if (t && !owns(prof, t.k, t.id)) {
-    const c = CATALOG.find((x) => x.k === t.k), it = c.items.find((i) => i[0] === t.id), p = price(t.k, t.id);
-    buy = `<div class="buy"><div><b>${esc(it[1])}</b> · ${esc(c.nm.toLowerCase())}</div><div class="row" style="margin-top:8px"><button class="btn" id="buy" ${prof.fp < p ? 'disabled' : ''}>Comprar por ${p} FP</button><button class="btn ghost" id="untry">Quitar</button></div>${prof.fp < p ? `<p class="hint">Te faltan ${p - prof.fp} FP.</p>` : ''}</div>`;
-  }
-  $('app').innerHTML = `<div class="panel shop"><div class="preview"><div class="pv">${avatarPod(look, { halo: false })}</div><div class="who">${esc(prof.alias || 'Tú')}</div>${buy || '<p class="hint">Pulsa un objeto para probártelo.</p>'}</div>
-   <div><h2>Tu personaje</h2>
-    <p class="hint">Cómo se ganan los fondos públicos: +${MILESTONE_FP} FP cada vez que tu récord de ELO supera un hito de ${MILESTONE} puntos, +${WIN_FP} FP por victoria y +${ACH_FP} FP por cada logro. Todo se guarda en este navegador.</p>
-    <div class="prog"><i style="width:${pct}%"></i></div><p class="hint">Récord ${prof.best} · siguiente hito ${nm}</p>
-    ${CATALOG.map((c) => `<h3>${esc(c.nm)}</h3><div class="items">${c.items.map(([id, inm, p, color]) => { const own = owns(prof, c.k, id), on = prof.look[c.k] === id, tr = t && t.k === c.k && t.id === id; return `<button type="button" class="item${on ? ' on' : ''}${tr ? ' try' : ''}${own ? '' : ' locked'}" data-k="${c.k}" data-id="${id}" aria-pressed="${on}">${color ? `<i class="sw" style="background:${color}"></i>` : ''}<span>${esc(inm)}</span><small>${on ? 'Puesto' : own ? 'Tuyo' : p + ' FP'}</small></button>`; }).join('')}</div>`).join('')}
-    <label class="f" for="siglas">Siglas de tu partido (gratis, hasta 5 letras)</label><input type="text" id="siglas" maxlength="5" value="${esc(prof.look.siglas || '')}" placeholder="Por ejemplo, PDT">
-    <p class="hint" style="margin-top:10px">Los logos son símbolos genéricos: ninguno representa a un partido real.</p>
-    <div class="row"><button class="btn ghost" data-go="#trofeos">Sala de trofeos</button><button class="btn ghost" data-go="home">Inicio</button></div></div></div>`;
-  document.querySelectorAll('.item').forEach((b) => b.onclick = () => {
-    const k = b.dataset.k, id = b.dataset.id;
-    if (owns(prof, k, id)) { prof.look[k] = id; S.try = null; saveLocal(); } else S.try = { k, id };
-    shop();
+/* ---------- tienda, avatar y armario ----------
+   Se pintan una vez al entrar; al pulsar un objeto solo se actualizan la vista previa y los botones,
+   así la página no salta ni pierde la posición. */
+const lookWith = (t) => ({ ...LOOK0, ...prof.look, ...(t ? { [t.k]: t.id } : {}) });
+// El color y el logo del partido van en el atril: al tocarlos, la vista previa enseña el atril.
+const previewSvg = (look, k) => k === 'party' || k === 'logo' ? avatarPod(look, { halo: false }) : avatarFull(look);
+function itemBtn(k, [id, nm, p, color]) {
+  const vis = k === 'pet' ? petIcon(id) : color ? `<i class="sw" style="background:${color}"></i>` : '';
+  return `<button type="button" class="item" data-k="${k}" data-id="${id}">${vis}<span>${esc(nm)}</span><small></small></button>`;
+}
+function syncItems(root, t) {
+  root.querySelectorAll('.item').forEach((b) => {
+    const k = b.dataset.k, id = b.dataset.id, own = owns(prof, k, id), on = prof.look[k] === id || (!prof.look[k] && LOOK0[k] === id), tr = !!(t && t.k === k && t.id === id);
+    b.className = 'item' + (on ? ' on' : '') + (tr ? ' try' : '') + (own ? '' : ' locked');
+    b.setAttribute('aria-pressed', String(on));
+    b.querySelector('small').textContent = on ? 'Puesto' : own ? 'Tuyo' : price(k, id) + ' FP';
   });
-  if ($('buy')) $('buy').onclick = () => {
-    const p = price(t.k, t.id); if (prof.fp < p) return;
-    prof.fp -= p; prof.owned.push(t.k + ':' + t.id); prof.look[t.k] = t.id; S.try = null; saveLocal(); eloChip(); shop();
+}
+function equip(k, id) { prof.look[k] = id; saveLocal(); pods(null); }
+
+function shop() {
+  page('shop'); pods(null); S.lastK = null;
+  const nm = nextMilestone(prof), pct = Math.max(0, Math.min(100, Math.round((prof.best - (nm - MILESTONE)) / MILESTONE * 100)));
+  const groups = [['body', 'Tu cara y tu pelo'], ['wear', 'Ropa, complementos y partido'], ['pet', 'Mascotas']];
+  $('app').innerHTML = `<div class="panel shop"><div class="preview"><div class="pv" id="pv"></div><div><div class="who">${esc(prof.alias || 'Tú')}</div><div id="buybox"></div></div></div>
+   <div><h2>Tienda</h2>
+    <p class="hint">Cómo se ganan los fondos públicos: +${MILESTONE_FP} FP cada vez que tu récord de ELO supera un hito de ${MILESTONE} puntos, +${WIN_FP} FP por victoria y cada trofeo de la vitrina paga entre ${TIERS.bronce.fp} y ${TIERS.platino.fp} FP. Todo se guarda en este navegador.</p>
+    <div class="prog"><i style="width:${pct}%"></i></div><p class="hint">Récord ${prof.best} · siguiente hito ${nm}</p>
+    ${groups.map(([g, gn]) => `<h3 class="grp">${gn}</h3>${CATALOG.filter((c) => c.g === g).map((c) => `${c.k === 'pet' ? '' : `<h4>${esc(c.nm)}</h4>`}<div class="items${c.k === 'pet' ? ' pets' : ''}">${c.items.map((it) => itemBtn(c.k, it)).join('')}</div>`).join('')}`).join('')}
+    <p class="hint" style="margin-top:14px">Los logos son símbolos genéricos: ninguno representa a un partido real.</p>
+    <div class="row"><button class="btn ghost" data-go="#armario">Mi avatar y armario</button><button class="btn ghost" data-go="#trofeos">Sala de trofeos</button><button class="btn ghost" data-go="home">Inicio</button></div></div></div>`;
+  const root = $('app');
+  const patch = () => {
+    const t = S.try;
+    $('pv').innerHTML = previewSvg(lookWith(t), S.lastK);
+    screen(`<div class="tag">Fondos públicos</div><div class="mo">Tienes ${prof.fp} FP</div><div class="hint">Próximo hito: ELO ${nm} → +${MILESTONE_FP} FP</div>`);
+    let buy = '<p class="hint">Pulsa un objeto para probártelo.</p>';
+    if (t && !owns(prof, t.k, t.id)) {
+      const p = price(t.k, t.id), c = CATALOG.find((x) => x.k === t.k);
+      buy = `<div class="buy"><div><b>${esc(itemName(t.k, t.id))}</b> · ${esc(c.nm.toLowerCase())}</div><div class="row" style="margin-top:8px"><button class="btn" data-act="buy" ${prof.fp < p ? 'disabled' : ''}>Comprar por ${p} FP</button><button class="btn ghost" data-act="untry">Quitar</button></div>${prof.fp < p ? `<p class="hint">Te faltan ${p - prof.fp} FP.</p>` : ''}</div>`;
+    }
+    $('buybox').innerHTML = buy;
+    syncItems(root, t); eloChip();
   };
-  if ($('untry')) $('untry').onclick = () => { S.try = null; shop(); };
-  $('siglas').onchange = (e) => { prof.look.siglas = e.target.value.replace(/[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ0-9]/g, '').slice(0, 5).toUpperCase(); saveLocal(); shop(); };
-  bindLeave();
+  root.querySelectorAll('.item').forEach((b) => b.onclick = () => {
+    const k = b.dataset.k, id = b.dataset.id; S.lastK = k;
+    if (owns(prof, k, id)) { S.try = null; equip(k, id); } else S.try = { k, id };
+    patch();
+  });
+  $('buybox').onclick = (e) => {
+    const act = e.target.closest('[data-act]'); if (!act) return;
+    const t = S.try; if (!t) return;
+    if (act.dataset.act === 'buy') {
+      const p = price(t.k, t.id); if (prof.fp < p) return;
+      prof.fp -= p; prof.owned.push(t.k + ':' + t.id); S.try = null; equip(t.k, t.id);
+    } else S.try = null;
+    patch();
+  };
+  patch(); bindLeave();
+}
+
+function closet() {
+  page('closet'); pods(null); lamps(null, null); S.lastK = null;
+  const paid = CATALOG.flatMap((c) => c.items.filter((i) => i[2] > 0).map((i) => c.k + ':' + i[0]));
+  const mine = paid.filter((x) => prof.owned.includes(x)).length;
+  const groups = [['body', 'Tu cara y tu pelo'], ['wear', 'Ropa, complementos y partido'], ['pet', 'Mascotas']];
+  const shelf = (c) => {
+    const have = c.items.filter((it) => owns(prof, c.k, it[0])), miss = c.items.length - have.length;
+    return `<h4>${esc(c.nm)}</h4><div class="items${c.k === 'pet' ? ' pets' : ''}">${have.map((it) => itemBtn(c.k, it)).join('')}${miss ? `<a class="more" href="#tienda">+${miss} en la tienda</a>` : ''}</div>`;
+  };
+  $('app').innerHTML = `<div class="panel showcase"><div class="stagebox"><div class="pv" id="pv"></div></div>
+   <div><div class="kicker">Mi avatar</div><h2>${esc(prof.alias || 'Tu orador')}</h2><dl class="facts" id="facts"></dl>
+    <label class="f" for="alias2">Tu nombre de orador</label><input type="text" id="alias2" maxlength="24" placeholder="Por ejemplo, Castelar_2026" value="${esc(prof.alias)}">
+    <label class="f" for="siglas">Siglas de tu partido (hasta 5 letras, gratis)</label><input type="text" id="siglas" maxlength="5" value="${esc(prof.look.siglas || '')}" placeholder="Por ejemplo, PDT">
+    <div class="row"><button class="btn" data-go="#tienda">Tienda · ${prof.fp} FP</button><button class="btn ghost" data-go="#trofeos">Sala de trofeos</button><button class="btn ghost" data-go="home">Inicio</button></div></div></div>
+  <div class="panel closet"><h2>Tu armario</h2><p class="hint">Todo lo que tienes: ${mine} de ${paid.length} objetos de la tienda, más lo básico. Pulsa algo para ponértelo; se guarda al momento.</p>
+   ${groups.map(([g, gn]) => `<h3 class="grp">${gn}</h3>${CATALOG.filter((c) => c.g === g).map(shelf).join('')}`).join('')}</div>`;
+  screen(`<div class="tag">Mi avatar</div><div class="mo">${esc(prof.alias || 'Tu orador')}</div><div class="hint">${mine} de ${paid.length} objetos · ${prof.fp} FP</div>`);
+  const root = $('app');
+  const patch = () => {
+    const L = lookWith(null), nmOf = (k) => esc(itemName(k, L[k]));
+    $('pv').innerHTML = previewSvg(L, S.lastK);
+    $('facts').innerHTML = `<dt>Mascota</dt><dd>${L.pet === 'nada' ? 'Ninguna todavía · <a href="#tienda">adopta una</a>' : nmOf('pet')}</dd><dt>Atuendo</dt><dd>${nmOf('outfit')} ${nmOf('outfitC').toLowerCase()}</dd><dt>Complemento</dt><dd>${nmOf('acc')}</dd><dt>Partido</dt><dd>${esc(L.siglas || 'Sin siglas')} · ${nmOf('party').toLowerCase()}${L.logo !== 'nada' ? ' · logo ' + nmOf('logo').toLowerCase() : ''}</dd>`;
+    syncItems(root, null);
+  };
+  root.querySelectorAll('.item').forEach((b) => b.onclick = () => { S.lastK = b.dataset.k; equip(b.dataset.k, b.dataset.id); patch(); });
+  $('siglas').onchange = (e) => { S.lastK = 'logo'; prof.look.siglas = e.target.value.replace(/[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ0-9]/g, '').slice(0, 5).toUpperCase(); e.target.value = prof.look.siglas; saveLocal(); pods(null); patch(); };
+  $('alias2').onchange = (e) => { prof.alias = e.target.value.trim().slice(0, 24); saveLocal(); pods(null); syncRank(); root.querySelector('.showcase h2').textContent = prof.alias || 'Tu orador'; };
+  patch(); bindLeave();
 }
 
 function route() {
   const h = decodeURIComponent(location.hash || '');
-  const isPage = h === '#trofeos' || h === '#tienda' || h.startsWith('#repeticion/');
+  const isPage = h === '#trofeos' || h === '#tienda' || h === '#armario' || h.startsWith('#repeticion/');
   if (isPage && ['debate', 'judging'].includes(S.view) && !confirm('Si sales ahora, abandonas el debate. ¿Salir?')) { history.replaceState(null, '', location.pathname + location.search); return; }
   if (h === '#trofeos') return trophies();
   if (h === '#tienda') { S.try = null; return shop(); }
+  if (h === '#armario') return closet();
   if (h.startsWith('#repeticion/')) return replay(h.slice(12));
   // Enlaces del menú (#jurado, #ranking, #como) desde una página: volver al inicio y bajar a la sección.
   if (PAGES.includes(S.view)) { home(); let el = null; try { el = h && document.querySelector(h); } catch (e) {} if (el) el.scrollIntoView(); }
@@ -806,7 +906,7 @@ function route() {
 $('home-link').onclick = (e) => { e.preventDefault(); leave(); };
 window.addEventListener('hashchange', route);
 drawCrowd(); eloChip(); home();
-if (/^#(trofeos|tienda|repeticion\/)/.test(location.hash)) route();
+if (/^#(trofeos|tienda|armario|repeticion\/)/.test(location.hash)) route();
 const detP = AI.detect().then((d) => {
   det = d; kind = AI.choose(d);
   if (S.view === 'home') { const p = $('engine-pill'); if (p) p.innerHTML = pillText(); }

@@ -40,7 +40,7 @@ Los usuarios anónimos que nunca vuelven se acumulan en Supabase. En el plan gra
 - **Campaña**: diez debates seguidos de dificultad creciente (Aprendiz → Tertuliano → Maestro) con jefe final, «El Catedrático». Tres vidas.
 - **Turno de preguntas**: tras tu apertura, un juez te hace una pregunta incómoda y tienes 30 segundos.
 - **Comodines**: «Pedir dato» (cifra aproximada para tu postura) y «Objeción» (marcas una falacia de la IA; si el moderador la confirma con una cita literal, +1 de fondo con cada juez).
-- **Logros y rachas**, **tarjeta para compartir** (imagen PNG generada en el navegador), **repeticiones** con las notas de los jueces al margen (`#repeticion/…`), **sala de trofeos** (`#trofeos`) y **tienda** de personaje (`#tienda`) pagada con «fondos públicos»: +100 FP por cada 50 puntos de récord de ELO, +15 por victoria y +50 por logro.
+- **Logros y rachas**, **tarjeta para compartir** (imagen PNG generada en el navegador), **repeticiones** con las notas de los jueces al margen (`#repeticion/…`), **sala de trofeos** con vitrina (`#trofeos`), **tienda** (`#tienda`) de ropa, complementos y mascotas, y **Mi avatar / armario** (`#armario`), todo pagado con «fondos públicos»: +100 FP por cada 50 puntos de récord de ELO, +15 por victoria y cada trofeo paga según su metal (bronce 50, plata 100, oro 200, platino 300).
 
 Todo lo nuevo se guarda en el navegador del jugador (`localStorage`): las repeticiones son las de los últimos 20 debates.
 
@@ -54,8 +54,8 @@ Todo lo nuevo se guarda en el navegador del jugador (`localStorage`): las repeti
 - `js/judges.js`: los diez jueces, el sorteo de cinco por debate y sus retratos.
 - `js/voice.js`: dictado y voz.
 - `js/ranking.js`: ranking global y del reto diario con Supabase.
-- `js/achievements.js`: logros.
-- `js/avatar.js`: personaje del jugador, catálogo de la tienda y fondos públicos.
+- `js/achievements.js`: logros, trofeos de la vitrina y sus premios.
+- `js/avatar.js`: personaje cartoon del jugador, mascotas, catálogo de la tienda y fondos públicos.
 - `js/share.js`: tarjeta para compartir.
 - `js/config.js`: lo que tienes que configurar.
 - `supabase.sql`: tabla y reglas del ranking.

@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Archivo:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/tribuna.css">
-<link rel="modulepreload" href="js/app.js"><link rel="modulepreload" href="js/config.js"><link rel="modulepreload" href="js/topics.js"><link rel="modulepreload" href="js/judges.js"><link rel="modulepreload" href="js/engine.js"><link rel="modulepreload" href="js/voice.js"><link rel="modulepreload" href="js/ranking.js"><link rel="modulepreload" href="js/achievements.js"><link rel="modulepreload" href="js/avatar.js"><link rel="modulepreload" href="js/share.js">
+<link rel="modulepreload" href="js/app.js"><link rel="modulepreload" href="js/config.js"><link rel="modulepreload" href="js/topics.js"><link rel="modulepreload" href="js/judges.js"><link rel="modulepreload" href="js/engine.js"><link rel="modulepreload" href="js/voice.js"><link rel="modulepreload" href="js/ranking.js"><link rel="modulepreload" href="js/achievements.js"><link rel="modulepreload" href="js/avatar.js"><link rel="modulepreload" href="js/share.js"><link rel="modulepreload" href="js/missions.js">
 <link rel="preconnect" href="https://vitjzdfsqaikgsyvtmmk.supabase.co" crossorigin>
 </head>
 <body>
@@ -25,7 +25,7 @@
     <span class="word"><small>La</small>Tribuna</span>
   </a>
   <nav class="nav" aria-label="Secciones">
-    <a href="#jurado">El jurado</a><a href="#ranking">Ranking</a><a href="#tienda">Tienda</a><a href="#trofeos">Trofeos</a><a href="#como">Cómo se juega</a>
+    <a href="#misiones">Misiones</a><a href="#jurado">Jurado</a><a href="#ranking">Ranking</a><a href="#tienda">Tienda</a><a href="#armario">Avatar</a><a href="#trofeos">Trofeos</a><a href="#como">Cómo jugar</a>
   </nav>
   <span class="elo" id="elo" title="Tu puntuación">ELO <b>1200</b></span>
   <a class="elo fpchip" id="fpchip" href="#tienda" title="Fondos públicos: gástalos en la tienda"><b>0</b> FP</a>
@@ -62,6 +62,12 @@
 <main id="app"></main>
 
 <div id="home-extra">
+  <section class="band alt" id="misiones">
+    <div class="wrap two">
+      <div><h2>Misiones</h2><p class="lead" style="margin-bottom:18px">Tres misiones nuevas cada día y tres cada semana. Se cumplen jugando y pagan fondos públicos al momento.</p><div id="mis"></div></div>
+      <div><h2>Tu racha</h2><div id="racha"></div></div>
+    </div>
+  </section>
   <section class="band" id="jurado">
     <div class="wrap">
       <h2>Diez Españas. Cinco se sientan en cada debate.</h2>
