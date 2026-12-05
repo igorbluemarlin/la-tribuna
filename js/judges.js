@@ -35,10 +35,12 @@ export const JUDGES = [
 ];
 
 // Sortea 5 jueces: izquierda y derecha nunca se descompensan en más de uno, y no repite el jurado anterior.
-export function drawPanel(prev = []) {
+// Con rnd (generador con semilla) el sorteo es reproducible: así el reto diario tiene el mismo jurado para todos.
+export function drawPanel(prev = [], rnd = Math.random) {
   const key = (p) => p.map((j) => j.id).sort().join();
+  const shuffle = () => { const a = [...JUDGES]; for (let i = a.length - 1; i > 0; i--) { const k = Math.floor(rnd() * (i + 1)); [a[i], a[k]] = [a[k], a[i]]; } return a; };
   for (let i = 0; i < 200; i++) {
-    const p = [...JUDGES].sort(() => Math.random() - 0.5).slice(0, 5);
+    const p = shuffle().slice(0, 5);
     const n = (b) => p.filter((j) => j.bloque === b).length;
     if (Math.abs(n('izq') - n('der')) <= 1 && n('izq') >= 1 && n('der') >= 1 && key(p) !== key(prev)) return JUDGES.filter((j) => p.includes(j));
   }
@@ -86,3 +88,5 @@ export function portrait(j, size = '') {
   ${hair}${extra}
 </svg>`;
 }
+
+export const judge = (id) => JUDGES.find((j) => j.id === id);

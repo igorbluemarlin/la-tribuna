@@ -46,3 +46,32 @@ end $$;
 drop trigger if exists jugadores_guard on public.jugadores;
 create trigger jugadores_guard before insert or update on public.jugadores
 for each row execute function public.jugadores_guard();
+
+-- =====================================================================
+-- RETO DIARIO (nuevo). Si ya tenías el ranking activado, ejecuta SOLO este bloque.
+-- Se puede ejecutar varias veces sin error.
+-- =====================================================================
+create table if not exists public.reto_diario (
+  fecha date not null,
+  id uuid not null references auth.users(id) on delete cascade,
+  alias text not null default 'Anónimo' check (char_length(alias) between 1 and 24),
+  votos smallint not null check (votos between 0 and 5),
+  puntos smallint not null check (puntos between 0 and 150),
+  created_at timestamptz not null default now(),
+  primary key (fecha, id)
+);
+
+alter table public.reto_diario enable row level security;
+grant select on public.reto_diario to anon, authenticated;
+grant insert on public.reto_diario to authenticated;
+
+-- Todo el mundo ve el ranking del día. Cada jugador inserta un único resultado por día
+-- (la clave primaria lo impide dos veces) y no puede corregirlo: no hay permiso de update.
+-- La fecha debe ser la de hoy en Madrid (con un día de margen por los relojes).
+drop policy if exists "reto visible" on public.reto_diario;
+drop policy if exists "reto propio" on public.reto_diario;
+create policy "reto visible" on public.reto_diario for select using (true);
+create policy "reto propio" on public.reto_diario for insert with check (
+  auth.uid() = id
+  and fecha between (now() at time zone 'Europe/Madrid')::date - 1 and (now() at time zone 'Europe/Madrid')::date + 1
+);

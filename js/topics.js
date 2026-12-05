@@ -269,13 +269,24 @@ export const BANK = {
 export const CATS = Object.keys(BANK);
 export const ALL = CATS.flatMap((c) => BANK[c].map((m) => ({ cat: c, mocion: m })));
 
-function hash(s) { let h = 2166136261; for (const ch of s) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
+export function hash(s) { let h = 2166136261; for (const ch of s) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
+
+// Fecha del reto (AAAA-MM-DD) con la hora de Madrid: el mismo día para todo el mundo, viva donde viva.
+export function dayKey(date = new Date()) {
+  try { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid', year: 'numeric', month: '2-digit', day: '2-digit' }).format(date); }
+  catch (e) { return date.toISOString().slice(0, 10); }
+}
+// Generador pseudoaleatorio con semilla (mulberry32): el reto sale igual en todos los navegadores.
+export function seeded(seed) {
+  let a = typeof seed === 'number' ? seed : hash(String(seed));
+  return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+}
 
 // La misma moción del día para todo el mundo.
-export function dailyMotion(date = new Date()) {
-  const k = date.getFullYear() + '-' + (date.getMonth() + 1) + '-' + date.getDate();
-  return ALL[hash(k) % ALL.length];
+export function dailyMotion(key = dayKey()) {
+  return ALL[hash(key) % ALL.length];
 }
+export const catOf = (mocion) => (ALL.find((t) => t.mocion === mocion) || {}).cat || '';
 
 // Siguiente moción no usada por este jugador (en una categoría o en todas).
 export function nextMotion(used, cat) {

@@ -28,9 +28,21 @@ Para probarla en tu ordenador: `npx http-server la-tribuna -p 5178` y abre http:
 3. SQL Editor → pega el contenido de `supabase.sql` → Run.
 4. Project Settings → API: copia **Project URL** y la clave **anon public** en `js/config.js` (`SUPABASE_URL` y `SUPABASE_ANON_KEY`). La clave anon es pública por diseño; la seguridad la ponen las reglas del SQL.
 
+**Ranking del reto diario**: si ya tenías el ranking activado, abre SQL Editor y ejecuta solo el bloque «RETO DIARIO» del final de `supabase.sql`. Mientras no lo hagas, el juego funciona igual y la pestaña «Reto de hoy» avisa de que aún no está activo.
+
 Limitación: como el jurado corre en el navegador del jugador, alguien con conocimientos podría falsear resultados. El SQL frena las trampas burdas (el ELO no puede moverse más de 45 puntos por partida), pero no las evita del todo.
 
 Los usuarios anónimos que nunca vuelven se acumulan en Supabase. En el plan gratuito sobra espacio, pero conviene limpiarlos de vez en cuando (Authentication → Users).
+
+## Modos y extras
+
+- **Reto diario**: cada día (hora de Madrid) la misma moción, postura, rival, jurado y juez que pregunta para todo el mundo, con un solo intento y su propio ranking (votos y, a igualdad, puntos de los jueces).
+- **Campaña**: diez debates seguidos de dificultad creciente (Aprendiz → Tertuliano → Maestro) con jefe final, «El Catedrático». Tres vidas.
+- **Turno de preguntas**: tras tu apertura, un juez te hace una pregunta incómoda y tienes 30 segundos.
+- **Comodines**: «Pedir dato» (cifra aproximada para tu postura) y «Objeción» (marcas una falacia de la IA; si el moderador la confirma con una cita literal, +1 de fondo con cada juez).
+- **Logros y rachas**, **tarjeta para compartir** (imagen PNG generada en el navegador), **repeticiones** con las notas de los jueces al margen (`#repeticion/…`), **sala de trofeos** (`#trofeos`) y **tienda** de personaje (`#tienda`) pagada con «fondos públicos»: +100 FP por cada 50 puntos de récord de ELO, +15 por victoria y +50 por logro.
+
+Todo lo nuevo se guarda en el navegador del jugador (`localStorage`): las repeticiones son las de los últimos 20 debates.
 
 ## Archivos
 
@@ -41,7 +53,10 @@ Los usuarios anónimos que nunca vuelven se acumulan en Supabase. En el plan gra
 - `js/topics.js`: banco de 220 mociones en 22 categorías y la moción del día.
 - `js/judges.js`: los diez jueces, el sorteo de cinco por debate y sus retratos.
 - `js/voice.js`: dictado y voz.
-- `js/ranking.js`: ranking con Supabase.
+- `js/ranking.js`: ranking global y del reto diario con Supabase.
+- `js/achievements.js`: logros.
+- `js/avatar.js`: personaje del jugador, catálogo de la tienda y fondos públicos.
+- `js/share.js`: tarjeta para compartir.
 - `js/config.js`: lo que tienes que configurar.
 - `supabase.sql`: tabla y reglas del ranking.
 - `assets/`: logotipo e imagen para compartir.

@@ -55,3 +55,20 @@ export async function save(p) {
 }
 
 export const me = () => uid || storedUid();
+
+// Ranking del reto diario: una fila por jugador y día (solo se puede insertar, no corregir).
+// Si la tabla aún no existe en Supabase (no se ha ejecutado el bloque nuevo de supabase.sql), falla sin afectar al ranking global.
+export async function topDaily(fecha, n = 50) {
+  if (!enabled()) return null;
+  const r = await fetch(`${CONFIG.SUPABASE_URL}/rest/v1/reto_diario?select=id,alias,votos,puntos&fecha=eq.${encodeURIComponent(fecha)}&order=votos.desc,puntos.desc,created_at.asc&limit=${n}`,
+    { headers: { apikey: CONFIG.SUPABASE_ANON_KEY } });
+  if (!r.ok) throw new Error('reto ' + r.status);
+  return r.json();
+}
+export async function saveDaily(p) {
+  if (!enabled() || MOCK) return;
+  await init();
+  if (!sb || !uid) return;
+  const i = await sb.from('reto_diario').insert({ fecha: p.fecha, id: uid, alias: (p.alias || 'Anónimo').slice(0, 24), votos: p.votos, puntos: p.puntos });
+  if (i.error && i.error.code !== '23505') throw i.error; // 23505 = ya jugado hoy
+}

@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Archivo:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/tribuna.css">
-<link rel="modulepreload" href="js/app.js"><link rel="modulepreload" href="js/config.js"><link rel="modulepreload" href="js/topics.js"><link rel="modulepreload" href="js/judges.js"><link rel="modulepreload" href="js/engine.js"><link rel="modulepreload" href="js/voice.js"><link rel="modulepreload" href="js/ranking.js">
+<link rel="modulepreload" href="js/app.js"><link rel="modulepreload" href="js/config.js"><link rel="modulepreload" href="js/topics.js"><link rel="modulepreload" href="js/judges.js"><link rel="modulepreload" href="js/engine.js"><link rel="modulepreload" href="js/voice.js"><link rel="modulepreload" href="js/ranking.js"><link rel="modulepreload" href="js/achievements.js"><link rel="modulepreload" href="js/avatar.js"><link rel="modulepreload" href="js/share.js">
 <link rel="preconnect" href="https://vitjzdfsqaikgsyvtmmk.supabase.co" crossorigin>
 </head>
 <body>
@@ -25,9 +25,10 @@
     <span class="word"><small>La</small>Tribuna</span>
   </a>
   <nav class="nav" aria-label="Secciones">
-    <a href="#jurado">El jurado</a><a href="#ranking">Ranking</a><a href="#como">Cómo se juega</a>
+    <a href="#jurado">El jurado</a><a href="#ranking">Ranking</a><a href="#tienda">Tienda</a><a href="#trofeos">Trofeos</a><a href="#como">Cómo se juega</a>
   </nav>
   <span class="elo" id="elo" title="Tu puntuación">ELO <b>1200</b></span>
+  <a class="elo fpchip" id="fpchip" href="#tienda" title="Fondos públicos: gástalos en la tienda"><b>0</b> FP</a>
 </header>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -81,10 +82,12 @@
       <ol class="rundown">
         <li><span class="tc">Antes</span><b>Moción</b><span>Te toca una de las más de 200 mociones de la España actual, o una que invente la IA. Eliges defenderla o atacarla y la IA prepara el contexto.</span></li>
         <li><span class="tc">2:00</span><b>Apertura</b><span>Presentas tu postura y tus argumentos. Hablas al micrófono o escribes; la IA abre con la contraria.</span></li>
+        <li><span class="tc">0:30</span><b>Pregunta</b><span>Tras tu apertura, un juez te hace una pregunta incómoda en directo. Tienes 30 segundos para responder.</span></li>
         <li><span class="tc">1:30</span><b>Réplica</b><span>Rebates punto por punto. La IA te contesta en voz alta.</span></li>
         <li><span class="tc">1:00</span><b>Cierre</b><span>Resumes por qué tienes razón y rematas. En el formato largo hay además un cruce de preguntas.</span></li>
         <li><span class="tc">Después</span><b>Veredicto</b><span>Los cinco jueces deliberan uno a uno y votan. Gana quien sume más votos. Recibes un informe de oratoria y tu ELO sube o baja.</span></li>
       </ol>
+      <p class="lead" style="margin-top:28px">Tienes dos comodines por debate: <b>Pedir dato</b> (la IA te da una cifra aproximada para tu postura) y <b>Objeción</b> (marcas una falacia del rival; si el moderador te da la razón, sumas un punto de fondo con cada juez). Cada día hay un <b>reto diario</b> con la misma moción y el mismo jurado para todos, y una <b>campaña</b> de diez debates con jefe final.</p>
       <p class="fine">La IA funciona dentro de tu navegador (Gemini Nano en Chrome o un modelo abierto vía WebGPU): tus debates no salen de tu ordenador. Ojo: el dictado por voz de Chrome sí envía el audio a Google para transcribirlo. Si prefieres que no, escribe en vez de hablar.</p>
     </div>
   </section>

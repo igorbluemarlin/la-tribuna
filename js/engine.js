@@ -134,9 +134,17 @@ function mockEngine() {
       let out;
       if (o.schema && o.schema.properties && o.schema.properties.voto) {
         const p = 4 + Math.floor(Math.random() * 6), q = 4 + Math.floor(Math.random() * 6);
-        out = JSON.stringify({ comentario: 'Me ha convencido más quien ha puesto ejemplos de la vida real, no cifras al aire.', fondo_a: p, fondo_b: q, forma_a: 6, forma_b: 7, valores_a: p, valores_b: q, voto: p >= q ? 'A' : 'B' });
+        const n = (o.schema.properties.turno && o.schema.properties.turno.maximum) || 1;
+        out = JSON.stringify({ comentario: 'Me ha convencido más quien ha puesto ejemplos de la vida real, no cifras al aire.', fondo_a: p, fondo_b: q, forma_a: 6, forma_b: 7, valores_a: p, valores_b: q, voto: p >= q ? 'A' : 'B', turno: 1 + Math.floor(Math.random() * n) });
       } else if (o.schema && o.schema.properties && o.schema.properties.consejo) {
-        out = JSON.stringify({ mejor: 'Tu ejemplo concreto en la apertura.', debil: 'No rebatiste el argumento económico del rival.', falacias: ['Generalización apresurada'], consejo: 'Anuncia tus tres puntos al principio y vuelve a ellos en el cierre.' });
+        const m = user.match(/\] ([^.\n]{10,140})/);
+        out = JSON.stringify({ mejor: 'Tu ejemplo concreto en la apertura.', debil: 'No rebatiste el argumento económico del rival.', falacias: ['Generalización apresurada'], consejo: 'Anuncia tus tres puntos al principio y vuelve a ellos en el cierre.', frase: m ? m[1] : '' });
+      } else if (o.schema && o.schema.properties && o.schema.properties.pregunta) {
+        out = JSON.stringify({ pregunta: '¿Y quién paga todo eso? Dígame una cifra o reconozca que no lo sabe.' });
+      } else if (o.schema && o.schema.properties && o.schema.properties.dato) {
+        out = JSON.stringify({ dato: 'Aproximadamente uno de cada cuatro jóvenes españoles vive aún con sus padres pasados los 30 años (cifra aproximada).' });
+      } else if (o.schema && o.schema.properties && o.schema.properties.hay) {
+        out = JSON.stringify({ hay: true, cita: 'no ha dado un solo dato', explicacion: 'Ataca la seguridad del rival en lugar de sus argumentos.' });
       } else if (o.schema && o.schema.properties && o.schema.properties.mocion) {
         out = JSON.stringify({ mocion: 'España debería obligar a los supermercados a donar todo el excedente de comida', contexto: 'En España se tiran alrededor de 1.100 millones de kilos de comida al año.', favor: ['Reduce desperdicio', 'Ayuda a bancos de alimentos', 'Responsabilidad social'], contra: ['Coste logístico', 'Riesgo sanitario', 'Burocracia'] });
       } else if (o.schema) {
