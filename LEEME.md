@@ -28,9 +28,7 @@ Para probarla en tu ordenador: `npx http-server la-tribuna -p 5178` y abre http:
 3. SQL Editor → pega el contenido de `supabase.sql` → Run.
 4. Project Settings → API: copia **Project URL** y la clave **anon public** en `js/config.js` (`SUPABASE_URL` y `SUPABASE_ANON_KEY`). La clave anon es pública por diseño; la seguridad la ponen las reglas del SQL.
 
-Limitación: como el jurado corre en el navegador del jugador, alguien con conocimientos podría falsear resultados. El SQL frena las trampas burdas (no deja sumar más de una partida ni más de 60 puntos de golpe), pero no las evita del todo.
-
-Los jugadores que ya tuvieran partidas en su navegador antes de activar el ranking no podrán darse de alta (la regla antitrampas exige empezar con 1 partida). Si pasa, se arregla borrando los datos del sitio en su navegador.
+Limitación: como el jurado corre en el navegador del jugador, alguien con conocimientos podría falsear resultados. El SQL frena las trampas burdas (el ELO no puede moverse más de 45 puntos por partida), pero no las evita del todo.
 
 Los usuarios anónimos que nunca vuelven se acumulan en Supabase. En el plan gratuito sobra espacio, pero conviene limpiarlos de vez en cuando (Authentication → Users).
 

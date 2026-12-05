@@ -22,18 +22,19 @@ create policy "ranking visible" on public.jugadores for select using (true);
 create policy "alta propia" on public.jugadores for insert with check (auth.uid() = id);
 create policy "edición propia" on public.jugadores for update using (auth.uid() = id) with check (auth.uid() = id);
 
--- Antitrampas básico: no se puede inventar un ELO de golpe.
--- Al darse de alta: como mucho 1 partida y un ELO cercano al inicial.
--- En cada actualización: como mucho 1 partida más y ±60 puntos.
+-- Antitrampas básico: el ELO solo puede moverse 45 puntos por partida jugada (el máximo real es 40).
+-- Al darse de alta se admite el historial que el jugador ya tuviera en su navegador (hasta 30 partidas).
+-- Así una partida que no se pudo guardar (sin conexión) no bloquea al jugador para siempre.
 create or replace function public.jugadores_guard() returns trigger language plpgsql as $$
+declare d integer;
 begin
   if tg_op = 'INSERT' then
-    if new.games > 1 or new.rating not between 1140 and 1260 then
+    if new.games > 30 or abs(new.rating - 1200) > 45 * new.games then
       raise exception 'Alta no válida';
     end if;
   else
-    if new.games > old.games + 1 or new.games < old.games
-       or abs(new.rating - old.rating) > 60
+    d := new.games - old.games;
+    if d < 0 or d > 30 or abs(new.rating - old.rating) > 45 * d
        or new.wins < old.wins or new.losses < old.losses then
       raise exception 'Cambio no válido';
     end if;
