@@ -1,11 +1,23 @@
-// Ranking global con Supabase (opcional). Cada navegador entra como usuario anónimo
-// y solo puede escribir su propia fila (ver supabase.sql).
+// Ranking global con Supabase (opcional). Leer el ranking es una petición ligera sin cuenta;
+// solo al guardar una partida se carga el SDK y el navegador entra como usuario anónimo
+// (así no se crea un usuario por cada visita). Cada usuario solo puede escribir su fila (ver supabase.sql).
 import { CONFIG } from './config.js';
 
 let sb = null, uid = null, initP = null;
 export const enabled = () => !!(CONFIG.SUPABASE_URL && CONFIG.SUPABASE_ANON_KEY);
+// Las partidas de prueba (?mock) nunca cuentan para el ranking global.
+const MOCK = new URLSearchParams(location.search).has('mock');
 
-export function init() { if (!initP) initP = doInit(); return initP; }
+// Id del usuario anónimo si este navegador ya guardó alguna partida (sesión guardada por supabase-js).
+function storedUid() {
+  try {
+    const ref = new URL(CONFIG.SUPABASE_URL).hostname.split('.')[0];
+    const s = JSON.parse(localStorage.getItem(`sb-${ref}-auth-token`) || 'null');
+    return (s && s.user && s.user.id) || null;
+  } catch (e) { return null; }
+}
+
+export function init() { if (!initP) initP = doInit().catch((e) => { initP = null; throw e; }); return initP; }
 async function doInit() {
   if (!enabled()) return null;
   const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/+esm');
@@ -21,14 +33,15 @@ async function doInit() {
 }
 
 export async function top(n = 50) {
-  if (!sb) return null;
-  const { data, error } = await sb.from('jugadores').select('id,alias,rating,wins,losses,games').order('rating', { ascending: false }).limit(n);
-  if (error) throw error;
-  return data;
+  if (!enabled()) return null;
+  const r = await fetch(`${CONFIG.SUPABASE_URL}/rest/v1/jugadores?select=id,alias,rating,wins,losses,games&order=rating.desc&limit=${n}`,
+    { headers: { apikey: CONFIG.SUPABASE_ANON_KEY } });
+  if (!r.ok) throw new Error('ranking ' + r.status);
+  return r.json();
 }
 
 export async function save(p) {
-  if (!enabled()) return;
+  if (!enabled() || MOCK) return;
   await init();
   if (!sb || !uid) return;
   const row = { id: uid, alias: (p.alias || 'Anónimo').slice(0, 24), rating: p.rating, wins: p.wins, losses: p.losses, games: p.games };
@@ -41,4 +54,4 @@ export async function save(p) {
   }
 }
 
-export const me = () => uid;
+export const me = () => uid || storedUid();

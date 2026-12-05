@@ -34,7 +34,7 @@ let prof = { ...P0 };
 try { prof = Object.assign({ ...P0 }, JSON.parse(localStorage.getItem('tribuna:perfil') || '{}')); } catch (e) {}
 const saveLocal = () => { try { localStorage.setItem('tribuna:perfil', JSON.stringify(prof)); } catch (e) {} };
 
-let det = null, kind = null, engine = null, ranking = null, rankMsg = 'Cargando…';
+let det = null, kind = null, engine = null, warm = null, nanoFailed = false, ranking = null, rankMsg = 'Cargando…';
 const S = { view: 'home', cfg: { cat: '', side: 'azar', fmt: 'normal', dif: 'tertuliano', voice: true }, topic: dailyMotion(), daily: true, side: null, info: null, infoBusy: false, err: '' };
 
 /* ---------- plató ---------- */
@@ -124,7 +124,7 @@ function enginePanel(after) {
   }
   $('app').innerHTML = `<div class="panel"><h2>Preparar la IA</h2>
    ${k === 'nano' ? `<p>Vas a jugar con <b>Gemini Nano</b>, la IA integrada en Chrome. ${det.nano === 'available' ? 'Ya está en tu ordenador.' : 'Chrome la descargará una sola vez; después funciona sin conexión.'} No cuesta nada y tus debates no salen de tu equipo.</p>`
-     : `<p>Tu navegador no trae Gemini Nano, así que usaremos <b>${esc(m.nombre)}</b>, un modelo abierto que corre en tu tarjeta gráfica con WebGPU. Se descarga una vez (unos ${m.gb} GB) y queda guardado en el navegador.</p>
+     : `<p>${nanoFailed ? 'Gemini Nano no responde ahora mismo en tu Chrome (a veces se arregla reiniciando Chrome), así que usaremos' : 'Tu navegador no trae Gemini Nano, así que usaremos'} <b>${esc(m.nombre)}</b>, un modelo abierto que corre en tu tarjeta gráfica con WebGPU. Se descarga una vez (unos ${m.gb} GB) y queda guardado en el navegador.</p>
        <label class="f">Calidad</label><div class="seg"><button data-q="ligero" aria-pressed="${prof.quality === 'ligero'}">Ligero · ${CONFIG.WEBLLM_MODELS.ligero.gb} GB</button><button data-q="calidad" aria-pressed="${prof.quality === 'calidad'}">Más listo · ${CONFIG.WEBLLM_MODELS.calidad.gb} GB</button></div>`}
    <div class="prog" id="pbar"><i style="width:0%"></i></div><div class="hint" id="ptext">Pulsa el botón para empezar.</div>
    <div class="row"><button class="btn" id="prep">Preparar IA</button><button class="btn ghost" id="back">Volver</button></div><p class="err" id="perr"></p></div>`;
@@ -133,7 +133,7 @@ function enginePanel(after) {
   $('prep').onclick = async () => {
     $('prep').disabled = true; $('perr').textContent = '';
     try {
-      engine = await AI.prepare(k, { quality: prof.quality, f16: det.f16, onProgress: (p, txt) => { $('pbar').firstElementChild.style.width = Math.round((p || 0) * 100) + '%'; $('ptext').textContent = (txt || 'Descargando') + ' · ' + Math.round((p || 0) * 100) + ' %'; } });
+      engine = await AI.prepare(k, { quality: prof.quality, f16: det.f16, avail: det.nano, onProgress: (p, txt) => { $('pbar').firstElementChild.style.width = Math.round((p || 0) * 100) + '%'; $('ptext').textContent = (txt || 'Descargando') + ' · ' + Math.round((p || 0) * 100) + ' %'; } });
       after();
     } catch (e) {
       $('prep').disabled = false;
@@ -147,7 +147,16 @@ function enginePanel(after) {
     }
   };
 }
-function needEngine(then) { if (engine) then(); else enginePanel(then); }
+function needEngine(then) {
+  if (engine) return then();
+  // Mientras se detecta el navegador o Gemini Nano arranca en segundo plano, se espera aquí en vez de pedir otro clic.
+  if (!det || warm) {
+    $('home-extra').hidden = true; S.view = 'engine';
+    $('app').innerHTML = '<div class="panel"><h2>Preparando la IA…</h2><p class="hint">Un momento: estamos arrancando la IA de tu navegador.</p><div class="prog busy"><i style="width:100%"></i></div></div>';
+    return Promise.all([detP, warm]).then(() => { if (S.view === 'engine') needEngine(then); });
+  }
+  enginePanel(then);
+}
 
 /* ---------- preparación ---------- */
 function toSetup() { needEngine(() => { S.side = S.cfg.side === 'azar' ? (Math.random() < .5 ? 'favor' : 'contra') : S.cfg.side; setup(); enrich(); }); }
@@ -406,5 +415,15 @@ function finish(res, votes, rep) {
 /* ---------- arranque ---------- */
 $('home-link').onclick = (e) => { e.preventDefault(); home(); window.scrollTo({ top: 0 }); };
 drawBench(); drawCrowd(); eloChip(); home();
-AI.detect().then((d) => { det = d; kind = AI.choose(d); if (S.view === 'home') { const p = $('engine-pill'); if (p) p.innerHTML = pillText(); } });
-if (Rank.enabled()) Rank.init().then(() => Rank.top()).then((r) => { ranking = r; if (S.view === 'home') renderRank(); }).catch(() => { rankMsg = 'No se pudo conectar con el ranking.'; if (S.view === 'home') renderRank(); });
+const detP = AI.detect().then((d) => {
+  det = d; kind = AI.choose(d);
+  if (S.view === 'home') { const p = $('engine-pill'); if (p) p.innerHTML = pillText(); }
+  // Gemini Nano ya instalado: se arranca y se prueba en segundo plano, así "Jugar" empieza al instante.
+  if (kind === 'nano' && d.nano === 'available') {
+    warm = AI.prepare('nano', { avail: 'available' })
+      .then((e) => { if (!engine) engine = e; })
+      .catch(() => { if (AI.canWebLLM(det)) { kind = 'webllm'; nanoFailed = true; } })
+      .finally(() => { warm = null; });
+  }
+}).catch(() => { det = { nano: 'none' }; });
+if (Rank.enabled()) Rank.top().then((r) => { ranking = r; if (S.view === 'home') renderRank(); }).catch(() => { rankMsg = 'No se pudo conectar con el ranking.'; if (S.view === 'home') renderRank(); });

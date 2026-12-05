@@ -93,6 +93,9 @@ textarea{min-height:150px;resize:vertical;line-height:1.55}
 .ok{color:var(--you)}
 .prog{height:10px;background:var(--deep);border-radius:5px;overflow:hidden;margin:12px 0 6px}
 .prog i{display:block;height:100%;background:var(--gold);transition:width .3s}
+.prog.busy i{width:35%!important;animation:busy 1.2s ease-in-out infinite alternate}
+@keyframes busy{from{transform:translateX(-10%)}to{transform:translateX(200%)}}
+@media (prefers-reduced-motion:reduce){.prog.busy i{animation:none;width:100%!important;opacity:.5}}
 .ideas{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:12px;font-size:15px}
 .ideas ul{margin:6px 0 0;padding-left:18px}
 details summary{cursor:pointer;font-weight:600;min-height:32px}

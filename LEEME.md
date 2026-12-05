@@ -17,7 +17,7 @@ Necesita servirse por HTTPS: abrir `index.html` con doble clic no funciona, porq
 - **GitHub Pages**: crea un repositorio público, sube el contenido de esta carpeta y activa Settings → Pages → Deploy from branch → `main` / root.
 - **Cloudflare Pages** o **Netlify**: arrastra la carpeta a su panel («Deploy manually»).
 
-Después de publicarla, cambia en `index.html` la etiqueta `og:image` por la URL completa de `assets/og.png`. Así se verá la imagen al compartir el enlace en WhatsApp, X o Telegram.
+Si la publicas en otra dirección, cambia en `index.html` la URL completa de `og:image` (la imagen que se ve al compartir el enlace en WhatsApp, X o Telegram).
 
 Para probarla en tu ordenador: `npx http-server la-tribuna -p 5178` y abre http://localhost:5178. Con `?mock` al final de la URL se usa una IA simulada, útil para probar el flujo sin descargar modelos. Con `?model=Qwen3-0.6B` se fuerza un modelo pequeño (0,5 GB) para pruebas rápidas.
 

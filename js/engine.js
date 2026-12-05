@@ -31,30 +31,55 @@ export const canWebLLM = (d) => !!(d && d.gpu && !d.mobile && !d.lowMem);
 
 function cleanThink(t) { return t.replace(/<think>[\s\S]*?(<\/think>|$)/g, '').trimStart(); }
 
-export async function prepare(kind, { onProgress, quality = 'ligero', f16 = true } = {}) {
+// Chrome a veces deja Gemini Nano colgado (availability dice 'available' pero create() nunca vuelve).
+// Sin estos límites la partida se quedaría esperando para siempre.
+function nanoSession(opts, ms) {
+  const ctl = new AbortController();
+  const sig = opts.signal ? AbortSignal.any([opts.signal, ctl.signal]) : ctl.signal;
+  let t;
+  return Promise.race([
+    self.LanguageModel.create({ ...opts, signal: sig }),
+    new Promise((_, rej) => { t = setTimeout(() => { ctl.abort(); rej(new Error('Gemini Nano no responde')); }, ms); })
+  ]).finally(() => clearTimeout(t));
+}
+
+export async function prepare(kind, { onProgress, quality = 'ligero', f16 = true, avail } = {}) {
   if (MOCK) return mockEngine();
   if (kind === 'nano') {
-    // create() la primera vez puede descargar el modelo: debe llamarse desde un clic.
-    const base = await self.LanguageModel.create({
+    // create() la primera vez puede descargar el modelo: debe llamarse desde un clic (sin límite de tiempo mientras descarga).
+    let downloading = false;
+    const base = await nanoSession({
       ...LANG,
-      monitor(m) { m.addEventListener('downloadprogress', (e) => onProgress && onProgress(e.loaded, 'Descargando Gemini Nano en Chrome')); }
-    });
-    base.destroy && base.destroy();
+      monitor(m) { m.addEventListener('downloadprogress', (e) => { downloading = true; onProgress && onProgress(e.loaded, 'Descargando Gemini Nano en Chrome'); }); }
+    }, avail === 'available' ? 30000 : 3600000);
+    // Prueba real: una respuesta corta. Si Nano está colgado, se detecta aquí y no a mitad de partida.
+    const probe = new AbortController(); const pt = setTimeout(() => probe.abort(), 30000);
+    try { await base.prompt('Responde solo: ok', { signal: probe.signal }); }
+    catch (e) { throw new Error(downloading ? 'Gemini Nano no ha terminado de arrancar' : 'Gemini Nano no responde'); }
+    finally { clearTimeout(pt); base.destroy && base.destroy(); }
     return {
       kind, nombre: 'Gemini Nano · integrado en Chrome',
       async generate(system, user, o = {}) {
-        const s = await self.LanguageModel.create({ ...LANG, initialPrompts: [{ role: 'system', content: system }], signal: o.signal });
+        const s = await nanoSession({ ...LANG, initialPrompts: [{ role: 'system', content: system }], signal: o.signal }, 30000);
+        // Vigilante: si pasan 90 s sin primer texto o 45 s sin texto nuevo, se corta y se informa del error.
+        const stall = new AbortController();
+        let dog = setTimeout(() => stall.abort(), 90000); // el primer trozo tarda más (lee todo el debate)
+        const pet = () => { clearTimeout(dog); dog = setTimeout(() => stall.abort(), 45000); };
         try {
-          const opts = { signal: o.signal };
+          const opts = { signal: o.signal ? AbortSignal.any([o.signal, stall.signal]) : stall.signal };
           if (o.schema) opts.responseConstraint = o.schema;
           let acc = '';
           const stream = s.promptStreaming(user, opts);
           for await (const chunk of stream) {
+            pet();
             acc = acc && chunk.startsWith(acc) ? chunk : acc + chunk;
             o.onText && o.onText(acc);
           }
           return acc;
-        } finally { s.destroy && s.destroy(); }
+        } catch (e) {
+          if (stall.signal.aborted && !(o.signal && o.signal.aborted)) throw new Error('Gemini Nano no responde');
+          throw e;
+        } finally { clearTimeout(dog); s.destroy && s.destroy(); }
       }
     };
   }

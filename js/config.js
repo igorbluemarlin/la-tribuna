@@ -2,8 +2,8 @@
 export const CONFIG = {
   // Ranking global (Supabase). Déjalo vacío para jugar sin ranking global.
   // Ver LEEME.md → "Activar el ranking global".
-  SUPABASE_URL: '',
-  SUPABASE_ANON_KEY: '',
+  SUPABASE_URL: 'https://vitjzdfsqaikgsyvtmmk.supabase.co',
+  SUPABASE_ANON_KEY: 'sb_publishable_dXDIgBWytxj6yHxnXieODw_2XRe0iKC',
 
   // Versión de respaldo para quien no pueda usar la IA del navegador (móviles, ordenadores modestos).
   // Es el artifact de Claude: compártelo como público desde claude.ai para que funcione para todos.

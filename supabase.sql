@@ -13,6 +13,10 @@ create table if not exists public.jugadores (
 
 alter table public.jugadores enable row level security;
 
+-- Acceso desde la web (necesario si el proyecto no expone las tablas nuevas automáticamente).
+grant select on public.jugadores to anon, authenticated;
+grant insert, update on public.jugadores to authenticated;
+
 -- Todo el mundo ve el ranking; cada navegador solo escribe su propia fila.
 create policy "ranking visible" on public.jugadores for select using (true);
 create policy "alta propia" on public.jugadores for insert with check (auth.uid() = id);
