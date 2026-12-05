@@ -1,6 +1,6 @@
 import { CONFIG } from './config.js';
 import { CATS, ANGLES, ALL, dailyMotion, nextMotion } from './topics.js';
-import { JUDGES, portrait } from './judges.js';
+import { JUDGES, drawPanel, portrait } from './judges.js';
 import * as AI from './engine.js';
 import * as Voice from './voice.js';
 import * as Rank from './ranking.js';
@@ -45,7 +45,10 @@ function podSvg(you) {
     : '<rect x="62" y="10" width="36" height="32" rx="10" fill="#2b2b36"/><rect x="68" y="20" width="24" height="8" rx="4" fill="var(--ia)"/><path d="M80 10V2" stroke="#2b2b36" stroke-width="3"/><circle cx="80" cy="2" r="3" fill="var(--ia)"/>';
   return `<svg viewBox="0 0 160 132" aria-hidden="true"><ellipse class="halo" cx="80" cy="124" rx="76" ry="8" fill="${c}"/>${head}<path d="M52 72c0-16 12-28 28-28s28 12 28 28z" fill="${c}"/><path d="M36 66h88l-9 62H45z" fill="#4a1220"/><path d="M36 66h88l-2 9H38z" fill="${c}"/><path d="M114 66l-9 62h10l9-62z" fill="rgba(0,0,0,.3)"/><rect x="74" y="56" width="12" height="4" rx="2" fill="#ddd"/></svg>`;
 }
-function drawBench() { $('bench').innerHTML = JUDGES.map((j) => `<div class="judge" id="j-${j.id}">${portrait(j)}<div class="nm">${j.nm}</div><div class="pf">${esc(j.perfil)}</div></div>`).join(''); }
+function drawBench() {
+  $('bench').innerHTML = S.panel.map((j) => `<div class="judge" id="j-${j.id}">${portrait(j)}</div>`).join('');
+  $('desk').innerHTML = S.panel.map((j) => `<div class="plate" style="--c:${j.color}"><span class="nm">${j.nm}</span><span class="pf">${esc(j.perfil)}</span></div>`).join('');
+}
 function drawCrowd() {
   let s = 7, out = '';
   const rnd = () => (s = s * 16807 % 2147483647) / 2147483647;
@@ -60,7 +63,7 @@ function pods(on) {
   $('pod-ia').innerHTML = `${podSvg(false)}<div class="who">IA${on === 'ia' ? '<span class="bars"><i></i><i></i><i></i></span>' : ''}</div><div class="sub">${esc(d.nm)}${sd ? ' · ' + (sd === 'favor' ? 'en contra' : 'a favor') : ''}</div>`;
 }
 function lamps(votes, thinking) {
-  JUDGES.forEach((j) => {
+  S.panel.forEach((j) => {
     $('j-' + j.id).classList.toggle('thinking', !!(thinking && thinking.includes(j.id)));
     const v = votes && votes[j.id];
     document.querySelector(`#j-${j.id} [data-lamp]`).setAttribute('fill', v === 'jugador' ? '#2fd3c4' : v === 'ia' ? '#ff5a3d' : thinking && thinking.includes(j.id) ? '#ffcf5a' : '#4a1d27');
@@ -75,8 +78,10 @@ function home() {
   $('home-extra').hidden = false; $('app').innerHTML = '';
   pods(null); lamps(null, null);
   const t = S.topic;
-  screen(`<div class="tag">${S.daily ? 'Moción del día' : esc(t.cat)}</div><div class="mo">${esc(t.mocion)}</div>
-   <div class="row"><button class="btn" id="play">Debatir esta moción</button><button class="btn ghost" id="other">Otra moción</button></div>
+  screen(`<h1 class="hook">Convence al jurado. <span>Gana a la IA.</span></h1>
+   <p class="sub">Defiende una moción contra una IA ante cinco jueces que no piensan como tú. Gratis y sin registro.</p>
+   <div class="chyron"><span class="tab">${S.daily ? 'Moción del día' : esc(t.cat)}</span><span class="txt">${esc(t.mocion)}</span></div>
+   <div class="row"><button class="btn big" id="play">Debatir esta moción</button><button class="btn ghost" id="other">Otra moción</button></div>
    <div class="hint" id="engine-pill">${pillText()}</div>`);
   $('play').onclick = () => toSetup();
   $('other').onclick = () => { const n = nextMotion(prof.used); if (n) { S.topic = n; S.daily = false; S.info = null; } home(); };
@@ -92,8 +97,8 @@ function pillText() {
 function renderJurado() {
   $('jgrid').innerHTML = JUDGES.map((j) => {
     const z = prof.jz[j.id] || { g: 0, t: 0 }, p = z.t ? Math.round(z.g / z.t * 100) : 0;
-    return `<article class="jcard" style="border-top-color:${j.color}">${portrait(j)}<h3>${j.nm}, ${j.ed}</h3><div class="meta">${esc(j.oficio)} · ${esc(j.ciudad)}</div><p class="meta" style="color:${j.color};font-weight:700;margin:4px 0">${esc(j.perfil)}</p><p>${esc(j.valora)}</p>
-     <div class="pct">${z.t ? `Le convences el ${p} % de las veces` : 'Aún no te ha juzgado'}<div class="meter"><i style="width:${p}%;background:${j.color}"></i></div></div></article>`;
+    return `<article class="jcard" style="--c:${j.color}">${portrait(j)}<div class="bio"><h3>${j.nm}, ${j.ed}</h3><div class="ideo">${esc(j.perfil)}</div><div class="meta">${esc(j.oficio)} · ${esc(j.ciudad)}</div><p>${esc(j.valora)}</p></div>
+     <div class="pct">${z.t ? `<b>${p} %</b> te ha votado` : 'Aún no te ha juzgado'}<div class="meter"><i style="width:${p}%"></i></div></div></article>`;
   }).join('');
 }
 function renderRank() {
@@ -159,7 +164,8 @@ function needEngine(then) {
 }
 
 /* ---------- preparación ---------- */
-function toSetup() { needEngine(() => { S.side = S.cfg.side === 'azar' ? (Math.random() < .5 ? 'favor' : 'contra') : S.cfg.side; setup(); enrich(); }); }
+function newPanel() { S.panel = drawPanel(S.panel); drawBench(); }
+function toSetup() { needEngine(() => { newPanel(); S.side = S.cfg.side === 'azar' ? (Math.random() < .5 ? 'favor' : 'contra') : S.cfg.side; setup(); enrich(); }); }
 function seg(name, opts, val) { return `<div class="seg" role="group">${opts.map(([v, t]) => `<button type="button" data-seg="${name}" data-v="${v}" aria-pressed="${v === val}">${t}</button>`).join('')}</div>`; }
 function setup() {
   S.view = 'setup'; $('home-extra').hidden = true; stopAll(); pods(null); lamps(null, null);
@@ -174,8 +180,8 @@ function setup() {
     <label class="f"><input type="checkbox" id="voice" ${c.voice ? 'checked' : ''} ${Voice.canSpeak ? '' : 'disabled'}> La IA habla en voz alta</label>
     <div class="row"><button class="btn you" id="go">Empezar debate</button><button class="btn ghost" id="back">Volver</button></div><p class="err">${esc(S.err)}</p>
   </div><div>
-    <div class="card-m"><div class="hint">${esc(t.cat)}</div><div class="t">${esc(t.mocion)}</div></div>
-    ${S.infoBusy ? '<p class="hint" style="margin-top:14px">La IA está preparando el contexto y las ideas…</p>' : i ? `<p style="margin-top:14px">${esc(i.contexto)}</p><details open><summary>Ideas para preparar</summary><div class="ideas"><div><b style="color:var(--you)">A favor</b><ul>${(i.favor || []).map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div><div><b style="color:var(--ia)">En contra</b><ul>${(i.contra || []).map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div></div></details>` : ''}
+    <h2>Contexto</h2>
+    ${S.infoBusy ? '<p class="hint">La IA está preparando el contexto y las ideas…</p><div class="prog busy"><i></i></div>' : i ? `<p>${esc(i.contexto)}</p><details open><summary>Ideas para preparar</summary><div class="ideas"><div><b style="color:var(--you)">A favor</b><ul>${(i.favor || []).map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div><div><b style="color:var(--ia)">En contra</b><ul>${(i.contra || []).map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div></div></details>` : ''}
     <p class="hint" style="margin-top:14px">Los datos que dé la IA pueden ser aproximados: el jurado valora cómo argumentas, no que cites cifras exactas.</p>
   </div></div>`;
   document.querySelectorAll('[data-seg]').forEach((b) => b.onclick = () => { const k = b.dataset.seg; if (k === 'side') S.side = b.dataset.v; else S.cfg[k] = b.dataset.v; setup(); });
@@ -319,13 +325,13 @@ async function judge() {
   const drawVerdict = (busyId) => {
     lamps(votes, busyId ? [busyId] : null);
     const pv = Object.values(votes).filter((v) => v === 'jugador').length, iv = Object.values(votes).length - pv;
-    $('app').innerHTML = `<div class="panel"><h2>${busyId ? 'El jurado delibera' : 'Veredicto'}</h2><div class="tally">${JUDGES.map((j) => `<i style="background:${votes[j.id] === 'jugador' ? 'var(--you)' : votes[j.id] === 'ia' ? 'var(--ia)' : ''}"></i>`).join('')}</div><p class="hint">Tú ${pv} · IA ${iv}</p>
-     <div class="jcards">${JUDGES.map((j) => jcard(j, res[j.id], j.id === busyId)).join('')}</div></div>`;
+    $('app').innerHTML = `<div class="panel"><h2>${busyId ? 'El jurado delibera' : 'Veredicto'}</h2><div class="tally">${S.panel.map((j) => `<i style="background:${votes[j.id] === 'jugador' ? 'var(--you)' : votes[j.id] === 'ia' ? 'var(--ia)' : ''}"></i>`).join('')}</div><p class="hint">Tú ${pv} · IA ${iv}</p>
+     <div class="jcards">${S.panel.map((j) => jcard(j, res[j.id], j.id === busyId)).join('')}</div></div>`;
   };
   const pIsA = Math.random() < .5, lab = pIsA ? { p: 'ORADOR A', ia: 'ORADOR B' } : { p: 'ORADOR B', ia: 'ORADOR A' };
   const pk = pIsA ? 'a' : 'b', ik = pIsA ? 'b' : 'a';
   const sideOf = (w) => ((w === 'p') === (S.side === 'favor') ? 'A FAVOR' : 'EN CONTRA');
-  for (const j of JUDGES) {
+  for (const j of S.panel) {
     drawVerdict(j.id);
     const sys = `Eres ${j.nm}, ${j.ed} años, ${j.oficio.toLowerCase()} de ${j.ciudad}. Ideología: ${j.perfil}. Valoras: ${j.valora} ${j.voz} Eres jurado de un concurso de debate. Juzgas con tu sensibilidad pero con honradez: puedes votar a quien defiende lo contrario de lo que piensas si te ha convencido más. Respondes en español de España, solo en JSON.`;
     const usr = `Moción: "${S.topic.mocion}".\nORADOR A defiende ${sideOf(pIsA ? 'p' : 'ia')}. ORADOR B defiende ${sideOf(pIsA ? 'ia' : 'p')}.\nDebate (puede haber erratas de transcripción de voz: ignóralas):\n${transcript(lab)}\n\nPrimero escribe "comentario": TU opinión personal como juez, en una o dos frases en primera persona y con tu forma de hablar, diciendo qué te convenció y qué no. No repitas los discursos.\nDespués puntúa de 1 a 10 a cada orador: fondo (lógica, ejemplos, refutación), forma (claridad, retórica, estructura) y valores (conexión con lo que te importa a TI). Sé exigente y usa toda la escala: no pongas la misma nota a los dos salvo empate real. Una intervención vacía o "(No intervino.)" vale 1. Vota "A" o "B" según quién te convenció más.`;
@@ -377,9 +383,9 @@ async function judge() {
 }
 function jcard(j, r, busy) {
   const bar = (a, b) => `<div class="duo"><i style="width:${a * 10}%;background:var(--you)"></i><i style="width:${b * 10}%;background:var(--ia)"></i></div>`;
-  return `<article class="jc ${(!r && !busy) || (r && r.abst) ? 'wait' : ''}" style="border-top-color:${j.color}"><div class="hd">${portrait(j)}<div><b>${j.nm}</b><div class="hint">${esc(j.perfil)}</div></div></div>
+  return `<article class="jc ${(!r && !busy) || (r && r.abst) ? 'wait' : ''}" style="--c:${j.color}"><div class="hd">${portrait(j)}<div><b>${j.nm}</b><div class="hint">${esc(j.perfil)}</div></div></div>
    ${r && r.abst ? '<div class="v hint">Se abstiene: no ha podido emitir su voto.</div>' : r ? `<div class="v" style="color:${r.v === 'jugador' ? 'var(--you)' : 'var(--ia)'}">Vota a ${r.v === 'jugador' ? 'ti' : 'la IA'}</div>
-    <div class="sc">${['fondo', 'forma', 'valores'].map((k) => `<span>${k[0].toUpperCase() + k.slice(1)} ${r.sc[k][0]}–${r.sc[k][1]}</span>${bar(r.sc[k][0], r.sc[k][1])}`).join('')}</div><q>${esc(r.com)}</q>`
+    <div class="sc">${['fondo', 'forma', 'valores'].map((k) => `<span>${k[0].toUpperCase() + k.slice(1)}</span><b>${r.sc[k][0]}–${r.sc[k][1]}</b>${bar(r.sc[k][0], r.sc[k][1])}`).join('')}</div><q>${esc(r.com)}</q>`
     : `<div class="hint">${busy ? 'Deliberando…' : 'Esperando turno'}</div>`}</article>`;
 }
 function finish(res, votes, rep) {
@@ -390,7 +396,7 @@ function finish(res, votes, rep) {
   prof.rating += delta; prof.games++; win ? prof.wins++ : prof.losses++;
   prof.streak = win ? Math.max(1, prof.streak + 1) : Math.min(-1, prof.streak - 1);
   prof.best = Math.max(prof.best, prof.rating);
-  JUDGES.forEach((j) => { if (!votes[j.id]) return; const z = prof.jz[j.id] || { g: 0, t: 0 }; z.t++; if (votes[j.id] === 'jugador') z.g++; prof.jz[j.id] = z; });
+  S.panel.forEach((j) => { if (!votes[j.id]) return; const z = prof.jz[j.id] || { g: 0, t: 0 }; z.t++; if (votes[j.id] === 'jugador') z.g++; prof.jz[j.id] = z; });
   prof.hist.unshift({ mocion: S.topic.mocion, postura: S.side, dif: d.nm, win, votos: pv + '–' + iv, delta, fecha: Date.now() }); prof.hist = prof.hist.slice(0, 30);
   saveLocal(); eloChip(); syncRank();
   S.view = 'verdict';
@@ -400,13 +406,13 @@ function finish(res, votes, rep) {
   const list = (v) => esc(clip(Array.isArray(v) ? v.slice(0, 3).join(', ') : String(v || '—'), 45));
   $('app').innerHTML = `<div class="panel"><div class="result" style="color:${win ? 'var(--you)' : 'var(--ia)'}">${win ? 'Has ganado' : 'Gana la IA'} ${pv}–${iv}</div>
    <p style="margin-top:10px">ELO ${delta >= 0 ? '+' : ''}${delta} → <b>${prof.rating}</b> · Rival ${esc(d.nm)}${prof.streak > 1 ? ` · Racha de ${prof.streak} victorias` : ''}</p>
-   <div class="jcards">${JUDGES.map((j) => jcard(j, res[j.id], false)).join('')}</div></div>
+   <div class="jcards">${S.panel.map((j) => jcard(j, res[j.id], false)).join('')}</div></div>
   <div class="panel cols"><div><h2>Informe de oratoria</h2>
    <p><b>Tu mejor momento:</b> ${list(rep.mejor)}</p><p><b>Tu punto débil:</b> ${list(rep.debil)}</p>
    <p><b>Falacias detectadas:</b> ${rep.falacias && rep.falacias.length ? list(rep.falacias) : 'Ninguna destacable.'}</p><p><b>Consejo:</b> ${list(rep.consejo)}</p></div>
    <div><h3>Siguiente</h3><div class="row"><button class="btn" id="again">Nueva moción</button><button class="btn ghost" id="swap">Revancha cambiando de postura</button><button class="btn ghost" id="share">Copiar resultado</button><button class="btn ghost" id="inicio">Inicio</button></div><p class="hint" id="copied"></p></div></div>`;
   $('again').onclick = () => { const n = nextMotion(prof.used, S.cfg.cat); if (n) { S.topic = n; S.daily = false; S.info = null; } toSetup(); };
-  $('swap').onclick = () => { S.side = S.side === 'favor' ? 'contra' : 'favor'; startDebate(); };
+  $('swap').onclick = () => { newPanel(); S.side = S.side === 'favor' ? 'contra' : 'favor'; startDebate(); };
   $('share').onclick = async () => { try { await navigator.clipboard.writeText(share); $('copied').textContent = 'Copiado. Pégalo donde quieras.'; } catch (e) { $('copied').textContent = share; } };
   $('inicio').onclick = home;
   window.scrollTo({ top: 0 });
@@ -414,7 +420,7 @@ function finish(res, votes, rep) {
 
 /* ---------- arranque ---------- */
 $('home-link').onclick = (e) => { e.preventDefault(); home(); window.scrollTo({ top: 0 }); };
-drawBench(); drawCrowd(); eloChip(); home();
+S.panel = drawPanel(); drawBench(); drawCrowd(); eloChip(); home();
 const detP = AI.detect().then((d) => {
   det = d; kind = AI.choose(d);
   if (S.view === 'home') { const p = $('engine-pill'); if (p) p.innerHTML = pillText(); }

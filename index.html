@@ -49,7 +49,7 @@
     <path d="M160 0L40 400h300z" fill="url(#cone)"/><path d="M840 0L660 400h300z" fill="url(#cone)"/><path d="M500 0L380 400h240z" fill="url(#cone)" opacity=".6"/>
   </svg>
   <div class="bench" id="bench"></div>
-  <div class="desk" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="desk" id="desk"></div>
   <div class="floor">
     <div class="pod you" id="pod-you"></div>
     <div class="screen" id="screen" aria-live="polite"></div>
@@ -63,8 +63,8 @@
 <div id="home-extra">
   <section class="band" id="jurado">
     <div class="wrap">
-      <h2>El jurado: cinco Españas</h2>
-      <p class="lead">No basta con tener razón. Tienes que convencer a gente que no piensa como tú. Cada juez puntúa fondo, forma y conexión con sus valores, y vota. Gana quien consiga tres votos.</p>
+      <h2>Diez Españas. Cinco se sientan en cada debate.</h2>
+      <p class="lead">No basta con tener razón: tienes que convencer a gente que no piensa como tú. En cada debate se sortea un jurado de cinco, equilibrado entre izquierda y derecha, así que no puedes aprenderte a los jueces. Cada uno puntúa fondo, forma y conexión con sus valores, y vota.</p>
       <div class="jgrid" id="jgrid"></div>
     </div>
   </section>
@@ -77,11 +77,14 @@
   <section class="band" id="como">
     <div class="wrap">
       <h2>Cómo se juega</h2>
-      <div class="how">
-        <div><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="6" y="10" width="52" height="36" rx="5" fill="#ffcf5a"/><path d="M14 22h36M14 30h28M14 38h20" stroke="#2a0a10" stroke-width="4" stroke-linecap="round"/><path d="M22 46l-6 10 14-10z" fill="#ffcf5a"/></svg><h3>Recibes una moción</h3><p>Más de 200 temas de la España actual en 22 categorías, sin repetir, y la IA puede inventar más. Te toca defenderla o atacarla.</p></div>
-        <div><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="24" y="6" width="16" height="30" rx="8" fill="#2fd3c4"/><path d="M16 28a16 16 0 0 0 32 0" fill="none" stroke="#2fd3c4" stroke-width="4" stroke-linecap="round"/><path d="M32 44v12M22 58h20" stroke="#2fd3c4" stroke-width="4" stroke-linecap="round"/></svg><h3>Debates a contrarreloj</h3><p>Apertura, réplica, cruce y cierre. Hablas al micrófono o escribes. La IA te contesta en voz alta y te rebate punto por punto.</p></div>
-        <div><svg viewBox="0 0 64 64" aria-hidden="true"><g fill="#ff5a3d"><circle cx="12" cy="20" r="6"/><circle cx="32" cy="14" r="6"/><circle cx="52" cy="20" r="6"/></g><path d="M4 50c2-14 14-20 28-20s26 6 28 20z" fill="#ff5a3d"/><path d="M24 40l6 6 12-12" stroke="#fff3e8" stroke-width="4" fill="none" stroke-linecap="round"/></svg><h3>El jurado decide</h3><p>Cinco jueces de ideologías distintas votan y te explican por qué. Recibes un informe de oratoria y tu ELO sube o baja.</p></div>
-      </div>
+      <p class="lead">Cada debate sigue una escaleta de televisión. Esta es la del formato normal (unos nueve minutos).</p>
+      <ol class="rundown">
+        <li><span class="tc">Antes</span><b>Moción</b><span>Te toca una de las más de 200 mociones de la España actual, o una que invente la IA. Eliges defenderla o atacarla y la IA prepara el contexto.</span></li>
+        <li><span class="tc">2:00</span><b>Apertura</b><span>Presentas tu postura y tus argumentos. Hablas al micrófono o escribes; la IA abre con la contraria.</span></li>
+        <li><span class="tc">1:30</span><b>Réplica</b><span>Rebates punto por punto. La IA te contesta en voz alta.</span></li>
+        <li><span class="tc">1:00</span><b>Cierre</b><span>Resumes por qué tienes razón y rematas. En el formato largo hay además un cruce de preguntas.</span></li>
+        <li><span class="tc">Después</span><b>Veredicto</b><span>Los cinco jueces deliberan uno a uno y votan. Gana quien sume más votos. Recibes un informe de oratoria y tu ELO sube o baja.</span></li>
+      </ol>
       <p class="fine">La IA funciona dentro de tu navegador (Gemini Nano en Chrome o un modelo abierto vía WebGPU): tus debates no salen de tu ordenador. Ojo: el dictado por voz de Chrome sí envía el audio a Google para transcribirlo. Si prefieres que no, escribe en vez de hablar.</p>
     </div>
   </section>

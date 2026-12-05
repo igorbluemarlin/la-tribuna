@@ -1,6 +1,6 @@
 # La Tribuna
 
-Juego de debate contra una IA ante un jurado de cinco ideologías. Es una web estática: la IA funciona en el navegador de cada jugador, sin API y sin coste por partida.
+Juego de debate contra una IA ante un jurado de cinco jueces sorteados entre diez ideologías (cambian en cada debate). Es una web estática: la IA funciona en el navegador de cada jugador, sin API y sin coste por partida.
 
 ## Cómo funciona la IA
 
@@ -35,11 +35,11 @@ Los usuarios anónimos que nunca vuelven se acumulan en Supabase. En el plan gra
 ## Archivos
 
 - `index.html`: estructura y textos fijos.
-- `css/tribuna.css`: identidad visual: granate noche, turquesa (tú), bermellón (IA), dorado y los cinco colores del jurado; tipografías Big Shoulders Display + Archivo.
+- `css/tribuna.css`: identidad visual: granate noche, turquesa (tú), bermellón (IA), dorado y los colores propios de cada juez; tipografías Big Shoulders Display + Archivo.
 - `js/app.js`: el juego.
 - `js/engine.js`: motores de IA (Gemini Nano, WebLLM y el simulado).
 - `js/topics.js`: banco de 220 mociones en 22 categorías y la moción del día.
-- `js/judges.js`: los cinco jueces y sus retratos.
+- `js/judges.js`: los diez jueces, el sorteo de cinco por debate y sus retratos.
 - `js/voice.js`: dictado y voz.
 - `js/ranking.js`: ranking con Supabase.
 - `js/config.js`: lo que tienes que configurar.
