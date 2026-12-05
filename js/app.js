@@ -332,9 +332,11 @@ async function judge() {
     // Devolver los nombres reales en el comentario ("el orador B" → "la IA") y recortarlo a dos frases.
     const who = (l) => ((l === 'A') === pIsA ? 'el jugador' : 'la IA');
     let com = String(r.comentario || '')
-      .replace(/\b(?:el |al |del )?(?:orador|ORADOR|Orador) ([AB])\b/g, (m, l) => (/^al /.test(m) ? 'a ' : /^del /.test(m) ? 'de ' : '') + who(l))
+      .replace(/\b(?:el |al |del |la )?(?:orador|ORADOR|Orador|oradora|señor|señora|Señor|Señora|participante|debatiente|ponente) ([AB])\b/g, (m, l) => (/^al /.test(m) ? 'a ' : /^del /.test(m) ? 'de ' : '') + who(l))
       .replace(/\b(de|a|por|que|con|y|o) ([AB])\b/g, (m, pre, l) => pre + ' ' + who(l))
       .replace(/\bB\b/g, who('B'))
+      .replace(/\b(El|el|La|la) el jugador\b/g, (m, a) => (a[0] === a[0].toUpperCase() ? 'El' : 'el') + ' jugador')
+      .replace(/\b(El|el|La|la) la IA\b/g, (m, a) => (a[0] === a[0].toUpperCase() ? 'La' : 'la') + ' IA')
       .replace(/\bde el\b/g, 'del').replace(/\ba el\b/g, 'al');
     com = (com.match(/[^.!?]+[.!?]+/g) || [com]).slice(0, 2).join(' ').trim();
     const x = { ...r, voto: (r.voto === 'A') === pIsA ? 'jugador' : 'ia', comentario: clip(com, 55) };
